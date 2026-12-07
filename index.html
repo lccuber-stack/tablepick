@@ -1269,6 +1269,33 @@
       outline: none;
     }
 
+    .country-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .city-grid-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: -6px;
+    }
+
+    .city-loading-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 22px 12px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
     .field-label {
       font-size: 0.7rem;
       font-weight: 800;
@@ -1367,7 +1394,7 @@
           <span id="headerSavedCount">0</span>
         </button>
         <button id="versionBtn" type="button" class="icon-pill ver-pill" title="App version">
-          <span id="versionLabel">v4.2.0</span>
+          <span id="versionLabel">v4.3.1</span>
         </button>
       </div>
     </nav>
@@ -1529,15 +1556,25 @@
         <label for="citySearchInput" class="field-label">SEARCH ANY CITY WORLDWIDE</label>
         <div class="search-box">
           <span class="search-icon" aria-hidden="true">🔍</span>
-          <input id="citySearchInput" type="search" class="search-input" placeholder="Type any city (e.g. Tokyo, Paris, Västerås, Karlstad)..." autocomplete="off" />
+          <input id="citySearchInput" type="search" class="search-input" placeholder="Type any city (e.g. Hanoi, Tokyo, Paris, Karlstad)..." autocomplete="off" />
           <button id="citySearchClearBtn" type="button" class="search-clear-btn" aria-label="Clear city search">✕</button>
         </div>
         <div id="citySearchResults" class="search-results-list" style="margin-top:8px;"></div>
       </div>
 
-      <div>
-        <label for="countrySelect" class="field-label">OR BROWSE BY COUNTRY → CITY</label>
-        <select id="countrySelect" class="country-select"></select>
+      <div class="country-controls">
+        <label for="countryFilterInput" class="field-label">BROWSE ALL 195 COUNTRIES → TOP 20 CITIES</label>
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🌐</span>
+          <input id="countryFilterInput" type="search" class="search-input" placeholder="Filter 195 countries (e.g. Vietnam, Brazil, Japan)..." autocomplete="off" />
+          <button id="countryFilterClearBtn" type="button" class="search-clear-btn" aria-label="Clear country filter">✕</button>
+        </div>
+        <select id="countrySelect" class="country-select" aria-label="Choose country"></select>
+      </div>
+
+      <div id="cityGridMeta" class="city-grid-meta">
+        <span>Select a city to load 4.0★+ spots</span>
+        <span id="cityGridCount"></span>
       </div>
 
       <div id="countryCityGrid" class="city-grid"></div>
@@ -1578,9 +1615,10 @@
     // =========================================================================
     // 1. APP CONFIG, VERSION & SMART TIME RULES
     // =========================================================================
-    const APP_VERSION = 'v4.2.0';
+    const APP_VERSION = 'v4.3.1';
     const STORAGE_KEY = 'tablepick_state_v9';
     const CITY_CACHE_PREFIX = 'tablepick_city_cache_v4_';
+    const COUNTRY_CITIES_CACHE_PREFIX = 'tablepick_country_cities_v1_';
 
     // Automatic meal selection: Lunch before 14:30, Dinner from 14:30 onward
     function getDefaultMealPeriod() {
@@ -1602,215 +1640,217 @@
     ];
 
     // =========================================================================
-    // 2. WORLD DIRECTORY (28 COUNTRIES, 50 SWEDISH CITIES + GLOBAL HUBS)
+    // 2. ALL 195 COUNTRIES + BUILT-IN CURATED CITIES (TOP 20+ PER COUNTRY)
     // =========================================================================
-    const WORLD_DIRECTORY = [
-      {
-        code: 'SE', name: 'Sweden', flag: '🇸🇪', currency: 'SEK', budgetMax: 130, dinnerBudgetMax: 230, avgPrice: 145,
-        cities: [
-          { id: 'eskilstuna-se', name: 'Eskilstuna', lat: 59.3712, lon: 16.5098, curated: true },
-          { id: 'vasteras-se', name: 'Västerås', lat: 59.6099, lon: 16.5448, curated: true },
-          { id: 'stockholm-se', name: 'Stockholm', lat: 59.3293, lon: 18.0686, curated: true },
-          { id: 'gothenburg-se', name: 'Gothenburg', lat: 57.7089, lon: 11.9746, curated: true },
-          { id: 'malmo-se', name: 'Malmö', lat: 55.6050, lon: 13.0038, curated: true },
-          { id: 'uppsala-se', name: 'Uppsala', lat: 59.8586, lon: 17.6389, curated: true },
-          { id: 'orebro-se', name: 'Örebro', lat: 59.2753, lon: 15.2134 },
-          { id: 'linkoping-se', name: 'Linköping', lat: 58.4108, lon: 15.6214 },
-          { id: 'norrkoping-se', name: 'Norrköping', lat: 58.5877, lon: 16.1924 },
-          { id: 'helsingborg-se', name: 'Helsingborg', lat: 56.0465, lon: 12.6945 },
-          { id: 'jonkoping-se', name: 'Jönköping', lat: 57.7826, lon: 14.1618 },
-          { id: 'lund-se', name: 'Lund', lat: 55.7047, lon: 13.1910 },
-          { id: 'umea-se', name: 'Umeå', lat: 63.8258, lon: 20.2630 },
-          { id: 'gavle-se', name: 'Gävle', lat: 60.6749, lon: 17.1413 },
-          { id: 'sodertalje-se', name: 'Södertälje', lat: 59.1955, lon: 17.6253 },
-          { id: 'boras-se', name: 'Borås', lat: 57.7210, lon: 12.9401 },
-          { id: 'halmstad-se', name: 'Halmstad', lat: 56.6745, lon: 12.8578 },
-          { id: 'vaxjo-se', name: 'Växjö', lat: 56.8790, lon: 14.8059 },
-          { id: 'karlstad-se', name: 'Karlstad', lat: 59.4022, lon: 13.5115 },
-          { id: 'sundsvall-se', name: 'Sundsvall', lat: 62.3908, lon: 17.3069 },
-          { id: 'lulea-se', name: 'Luleå', lat: 65.5848, lon: 22.1567 },
-          { id: 'trollhattan-se', name: 'Trollhättan', lat: 58.2837, lon: 12.2886 },
-          { id: 'ostersund-se', name: 'Östersund', lat: 63.1792, lon: 14.6357 },
-          { id: 'borlange-se', name: 'Borlänge', lat: 60.4858, lon: 15.4371 },
-          { id: 'falun-se', name: 'Falun', lat: 60.6065, lon: 15.6355 },
-          { id: 'kalmar-se', name: 'Kalmar', lat: 56.6634, lon: 16.3568 },
-          { id: 'kristianstad-se', name: 'Kristianstad', lat: 56.0294, lon: 14.1567 },
-          { id: 'karlskrona-se', name: 'Karlskrona', lat: 56.1612, lon: 15.5869 },
-          { id: 'skovde-se', name: 'Skövde', lat: 58.3903, lon: 13.8461 },
-          { id: 'uddevalla-se', name: 'Uddevalla', lat: 58.3498, lon: 11.9381 },
-          { id: 'varberg-se', name: 'Varberg', lat: 57.1071, lon: 12.2521 },
-          { id: 'nyköping-se', name: 'Nyköping', lat: 58.7530, lon: 17.0079 },
-          { id: 'strangnas-se', name: 'Strängnäs', lat: 59.3774, lon: 17.0312 },
-          { id: 'katrineholm-se', name: 'Katrineholm', lat: 58.9959, lon: 16.2072 },
-          { id: 'enkoping-se', name: 'Enköping', lat: 59.6357, lon: 17.0777 },
-          { id: 'koping-se', name: 'Köping', lat: 59.5140, lon: 15.9926 },
-          { id: 'visby-se', name: 'Visby', lat: 57.6348, lon: 18.2948 },
-          { id: 'skelleftea-se', name: 'Skellefteå', lat: 64.7507, lon: 20.9528 },
-          { id: 'ornskoldsvik-se', name: 'Örnsköldsvik', lat: 63.2900, lon: 18.7166 },
-          { id: 'motala-se', name: 'Motala', lat: 58.5371, lon: 15.0365 },
-          { id: 'landskrona-se', name: 'Landskrona', lat: 55.8703, lon: 12.8301 },
-          { id: 'trelleborg-se', name: 'Trelleborg', lat: 55.3760, lon: 13.1574 },
-          { id: 'ystad-se', name: 'Ystad', lat: 55.4295, lon: 13.8200 },
-          { id: 'alingsas-se', name: 'Alingsås', lat: 57.9300, lon: 12.5362 },
-          { id: 'lidkoping-se', name: 'Lidköping', lat: 58.5035, lon: 13.1571 },
-          { id: 'sandviken-se', name: 'Sandviken', lat: 60.6216, lon: 16.7759 },
-          { id: 'kiruna-se', name: 'Kiruna', lat: 67.8558, lon: 20.2253 },
-          { id: 'pitea-se', name: 'Piteå', lat: 65.3172, lon: 21.4794 },
-          { id: 'hudiksvall-se', name: 'Hudiksvall', lat: 61.7274, lon: 17.1074 },
-          { id: 'norrtalje-se', name: 'Norrtälje', lat: 59.7596, lon: 18.7014 }
-        ]
-      },
-      {
-        code: 'NO', name: 'Norway', flag: '🇳🇴', currency: 'NOK', budgetMax: 185, dinnerBudgetMax: 320, avgPrice: 210,
-        cities: [
-          { id: 'oslo-no', name: 'Oslo', lat: 59.9139, lon: 10.7522, curated: true },
-          { id: 'bergen-no', name: 'Bergen', lat: 60.3913, lon: 5.3221 },
-          { id: 'trondheim-no', name: 'Trondheim', lat: 63.4305, lon: 10.3951 },
-          { id: 'stavanger-no', name: 'Stavanger', lat: 58.9700, lon: 5.7331 },
-          { id: 'tromso-no', name: 'Tromsø', lat: 69.6492, lon: 18.9553 }
-        ]
-      },
-      {
-        code: 'DK', name: 'Denmark', flag: '🇩🇰', currency: 'DKK', budgetMax: 135, dinnerBudgetMax: 240, avgPrice: 155,
-        cities: [
-          { id: 'copenhagen-dk', name: 'Copenhagen', lat: 55.6761, lon: 12.5683, curated: true },
-          { id: 'aarhus-dk', name: 'Aarhus', lat: 56.1629, lon: 10.2039 },
-          { id: 'odense-dk', name: 'Odense', lat: 55.4038, lon: 10.4024 },
-          { id: 'aalborg-dk', name: 'Aalborg', lat: 57.0488, lon: 9.9217 }
-        ]
-      },
-      {
-        code: 'FI', name: 'Finland', flag: '🇫🇮', currency: 'EUR', budgetMax: 14, dinnerBudgetMax: 26, avgPrice: 15,
-        cities: [
-          { id: 'helsinki-fi', name: 'Helsinki', lat: 60.1699, lon: 24.9384 },
-          { id: 'tampere-fi', name: 'Tampere', lat: 61.4978, lon: 23.7610 },
-          { id: 'turku-fi', name: 'Turku', lat: 60.4518, lon: 22.2666 }
-        ]
-      },
-      {
-        code: 'GB', name: 'United Kingdom', flag: '🇬🇧', currency: 'GBP', budgetMax: 15, dinnerBudgetMax: 28, avgPrice: 17,
-        cities: [
-          { id: 'london-gb', name: 'London', lat: 51.5074, lon: -0.1278, curated: true },
-          { id: 'manchester-gb', name: 'Manchester', lat: 53.4808, lon: -2.2426 },
-          { id: 'edinburgh-gb', name: 'Edinburgh', lat: 55.9533, lon: -3.1883 },
-          { id: 'birmingham-gb', name: 'Birmingham', lat: 52.4862, lon: -1.8904 },
-          { id: 'bristol-gb', name: 'Bristol', lat: 51.4545, lon: -2.5879 }
-        ]
-      },
-      {
-        code: 'US', name: 'United States', flag: '🇺🇸', currency: 'USD', budgetMax: 18, dinnerBudgetMax: 35, avgPrice: 20,
-        cities: [
-          { id: 'new-york-us', name: 'New York', lat: 40.7128, lon: -74.0060, curated: true },
-          { id: 'los-angeles-us', name: 'Los Angeles', lat: 34.0522, lon: -118.2437 },
-          { id: 'chicago-us', name: 'Chicago', lat: 41.8781, lon: -87.6298 },
-          { id: 'san-francisco-us', name: 'San Francisco', lat: 37.7749, lon: -122.4194 },
-          { id: 'austin-us', name: 'Austin', lat: 30.2672, lon: -97.7431 },
-          { id: 'miami-us', name: 'Miami', lat: 25.7617, lon: -80.1918 }
-        ]
-      },
-      {
-        code: 'FR', name: 'France', flag: '🇫🇷', currency: 'EUR', budgetMax: 16, dinnerBudgetMax: 30, avgPrice: 18,
-        cities: [
-          { id: 'paris-fr', name: 'Paris', lat: 48.8566, lon: 2.3522, curated: true },
-          { id: 'lyon-fr', name: 'Lyon', lat: 45.7640, lon: 4.8357 },
-          { id: 'marseille-fr', name: 'Marseille', lat: 43.2965, lon: 5.3698 },
-          { id: 'nice-fr', name: 'Nice', lat: 43.7102, lon: 7.2620 }
-        ]
-      },
-      {
-        code: 'IT', name: 'Italy', flag: '🇮🇹', currency: 'EUR', budgetMax: 15, dinnerBudgetMax: 28, avgPrice: 16,
-        cities: [
-          { id: 'rome-it', name: 'Rome', lat: 41.9028, lon: 12.4964, curated: true },
-          { id: 'milan-it', name: 'Milan', lat: 45.4642, lon: 9.1900 },
-          { id: 'florence-it', name: 'Florence', lat: 43.7696, lon: 11.2558 },
-          { id: 'naples-it', name: 'Naples', lat: 40.8518, lon: 14.2681 }
-        ]
-      },
-      {
-        code: 'ES', name: 'Spain', flag: '🇪🇸', currency: 'EUR', budgetMax: 14, dinnerBudgetMax: 26, avgPrice: 15,
-        cities: [
-          { id: 'barcelona-es', name: 'Barcelona', lat: 41.3874, lon: 2.1686, curated: true },
-          { id: 'madrid-es', name: 'Madrid', lat: 40.4168, lon: -3.7038 },
-          { id: 'valencia-es', name: 'Valencia', lat: 39.4699, lon: -0.3763 },
-          { id: 'seville-es', name: 'Seville', lat: 37.3891, lon: -5.9845 }
-        ]
-      },
-      {
-        code: 'DE', name: 'Germany', flag: '🇩🇪', currency: 'EUR', budgetMax: 14, dinnerBudgetMax: 25, avgPrice: 15,
-        cities: [
-          { id: 'berlin-de', name: 'Berlin', lat: 52.5200, lon: 13.4050, curated: true },
-          { id: 'munich-de', name: 'Munich', lat: 48.1351, lon: 11.5820 },
-          { id: 'hamburg-de', name: 'Hamburg', lat: 53.5511, lon: 9.9937 },
-          { id: 'frankfurt-de', name: 'Frankfurt', lat: 50.1109, lon: 8.6821 }
-        ]
-      },
-      {
-        code: 'NL', name: 'Netherlands', flag: '🇳🇱', currency: 'EUR', budgetMax: 15, dinnerBudgetMax: 28, avgPrice: 17,
-        cities: [
-          { id: 'amsterdam-nl', name: 'Amsterdam', lat: 52.3676, lon: 4.9041, curated: true },
-          { id: 'rotterdam-nl', name: 'Rotterdam', lat: 51.9244, lon: 4.4777 },
-          { id: 'utrecht-nl', name: 'Utrecht', lat: 52.0907, lon: 5.1214 }
-        ]
-      },
-      {
-        code: 'JP', name: 'Japan', flag: '🇯🇵', currency: 'JPY', budgetMax: 1500, dinnerBudgetMax: 3500, avgPrice: 1600,
-        cities: [
-          { id: 'tokyo-jp', name: 'Tokyo', lat: 35.6762, lon: 139.6503, curated: true },
-          { id: 'osaka-jp', name: 'Osaka', lat: 34.6937, lon: 135.5023 },
-          { id: 'kyoto-jp', name: 'Kyoto', lat: 35.0116, lon: 135.7681 }
-        ]
-      },
-      { code: 'PT', name: 'Portugal', flag: '🇵🇹', currency: 'EUR', budgetMax: 13, dinnerBudgetMax: 24, avgPrice: 14, cities: [{ id: 'lisbon-pt', name: 'Lisbon', lat: 38.7223, lon: -9.1393 }, { id: 'porto-pt', name: 'Porto', lat: 41.1579, lon: -8.6291 }] },
-      { code: 'GR', name: 'Greece', flag: '🇬🇷', currency: 'EUR', budgetMax: 13, dinnerBudgetMax: 24, avgPrice: 14, cities: [{ id: 'athens-gr', name: 'Athens', lat: 37.9838, lon: 23.7275 }, { id: 'thessaloniki-gr', name: 'Thessaloniki', lat: 40.6401, lon: 22.9444 }] },
-      { code: 'AT', name: 'Austria', flag: '🇦🇹', currency: 'EUR', budgetMax: 15, dinnerBudgetMax: 27, avgPrice: 16, cities: [{ id: 'vienna-at', name: 'Vienna', lat: 48.2082, lon: 16.3738 }, { id: 'salzburg-at', name: 'Salzburg', lat: 47.8095, lon: 13.0550 }] },
-      { code: 'CH', name: 'Switzerland', flag: '🇨🇭', currency: 'CHF', budgetMax: 24, dinnerBudgetMax: 42, avgPrice: 28, cities: [{ id: 'zurich-ch', name: 'Zurich', lat: 47.3769, lon: 8.5417 }, { id: 'geneva-ch', name: 'Geneva', lat: 46.2044, lon: 6.1432 }] },
-      { code: 'BE', name: 'Belgium', flag: '🇧🇪', currency: 'EUR', budgetMax: 16, dinnerBudgetMax: 28, avgPrice: 17, cities: [{ id: 'brussels-be', name: 'Brussels', lat: 50.8503, lon: 4.3517 }, { id: 'antwerp-be', name: 'Antwerp', lat: 51.2194, lon: 4.4025 }] },
-      { code: 'PL', name: 'Poland', flag: '🇵🇱', currency: 'PLN', budgetMax: 42, dinnerBudgetMax: 75, avgPrice: 48, cities: [{ id: 'warsaw-pl', name: 'Warsaw', lat: 52.2297, lon: 21.0122 }, { id: 'krakow-pl', name: 'Kraków', lat: 50.0647, lon: 19.9450 }] },
-      { code: 'CZ', name: 'Czechia', flag: '🇨🇿', currency: 'CZK', budgetMax: 240, dinnerBudgetMax: 420, avgPrice: 270, cities: [{ id: 'prague-cz', name: 'Prague', lat: 50.0755, lon: 14.4378 }] },
-      { code: 'IE', name: 'Ireland', flag: '🇮🇪', currency: 'EUR', budgetMax: 16, dinnerBudgetMax: 29, avgPrice: 17, cities: [{ id: 'dublin-ie', name: 'Dublin', lat: 53.3498, lon: -6.2603 }] },
-      { code: 'CA', name: 'Canada', flag: '🇨🇦', currency: 'CAD', budgetMax: 20, dinnerBudgetMax: 38, avgPrice: 23, cities: [{ id: 'toronto-ca', name: 'Toronto', lat: 43.6532, lon: -79.3832 }, { id: 'vancouver-ca', name: 'Vancouver', lat: 49.2827, lon: -123.1207 }, { id: 'montreal-ca', name: 'Montreal', lat: 45.5017, lon: -73.5673 }] },
-      { code: 'AU', name: 'Australia', flag: '🇦🇺', currency: 'AUD', budgetMax: 22, dinnerBudgetMax: 40, avgPrice: 25, cities: [{ id: 'sydney-au', name: 'Sydney', lat: -33.8688, lon: 151.2093 }, { id: 'melbourne-au', name: 'Melbourne', lat: -37.8136, lon: 144.9631 }] },
-      { code: 'TH', name: 'Thailand', flag: '🇹🇭', currency: 'THB', budgetMax: 180, dinnerBudgetMax: 450, avgPrice: 220, cities: [{ id: 'bangkok-th', name: 'Bangkok', lat: 13.7563, lon: 100.5018 }, { id: 'chiang-mai-th', name: 'Chiang Mai', lat: 18.7883, lon: 98.9853 }] },
-      { code: 'KR', name: 'South Korea', flag: '🇰🇷', currency: 'KRW', budgetMax: 14000, dinnerBudgetMax: 28000, avgPrice: 15000, cities: [{ id: 'seoul-kr', name: 'Seoul', lat: 37.5665, lon: 126.9780 }, { id: 'busan-kr', name: 'Busan', lat: 35.1796, lon: 129.0756 }] },
-      { code: 'SG', name: 'Singapore', flag: '🇸🇬', currency: 'SGD', budgetMax: 16, dinnerBudgetMax: 32, avgPrice: 18, cities: [{ id: 'singapore-sg', name: 'Singapore', lat: 1.3521, lon: 103.8198 }] },
-      { code: 'AE', name: 'UAE', flag: '🇦🇪', currency: 'AED', budgetMax: 65, dinnerBudgetMax: 140, avgPrice: 75, cities: [{ id: 'dubai-ae', name: 'Dubai', lat: 25.2048, lon: 55.2708 }] },
-      { code: 'TR', name: 'Turkey', flag: '🇹🇷', currency: 'TRY', budgetMax: 350, dinnerBudgetMax: 750, avgPrice: 420, cities: [{ id: 'istanbul-tr', name: 'Istanbul', lat: 41.0082, lon: 28.9784 }] },
-      { code: 'MX', name: 'Mexico', flag: '🇲🇽', currency: 'MXN', budgetMax: 220, dinnerBudgetMax: 450, avgPrice: 260, cities: [{ id: 'mexico-city-mx', name: 'Mexico City', lat: 19.4326, lon: -99.1332 }] }
+    function codeToFlag(code) {
+      if (!code || code.length !== 2) return '🌍';
+      const up = code.toUpperCase();
+      return String.fromCodePoint(127397 + up.charCodeAt(0), 127397 + up.charCodeAt(1));
+    }
+
+    // Format: [ISO2, Country Name, Currency, LunchBudgetMax, DinnerBudgetMax, AvgLunchPrice]
+    const RAW_ALL_COUNTRIES = [
+      ['AF','Afghanistan','AFN',350,700,400],['AL','Albania','ALL',900,1800,1000],['DZ','Algeria','DZD',1000,2000,1200],
+      ['AD','Andorra','EUR',15,28,16],['AO','Angola','AOA',6000,12000,7000],['AG','Antigua and Barbuda','XCD',35,70,40],
+      ['AR','Argentina','ARS',10000,20000,12000],['AM','Armenia','AMD',3500,7000,4000],['AU','Australia','AUD',22,40,25],
+      ['AT','Austria','EUR',15,27,16],['AZ','Azerbaijan','AZN',15,30,18],['BS','Bahamas','BSD',20,38,24],
+      ['BH','Bahrain','BHD',4,9,5],['BD','Bangladesh','BDT',450,950,550],['BB','Barbados','BBD',30,60,35],
+      ['BY','Belarus','BYN',20,40,24],['BE','Belgium','EUR',16,28,17],['BZ','Belize','BZD',20,40,24],
+      ['BJ','Benin','XOF',3500,7000,4000],['BT','Bhutan','BTN',400,850,500],['BO','Bolivia','BOB',45,95,55],
+      ['BA','Bosnia and Herzegovina','BAM',15,30,18],['BW','Botswana','BWP',110,220,130],['BR','Brazil','BRL',45,95,55],
+      ['BN','Brunei','BND',10,22,12],['BG','Bulgaria','BGN',18,36,22],['BF','Burkina Faso','XOF',3000,6000,3500],
+      ['BI','Burundi','BIF',15000,30000,18000],['CV','Cabo Verde','CVE',900,1800,1100],['KH','Cambodia','USD',7,15,8],
+      ['CM','Cameroon','XAF',3500,7500,4500],['CA','Canada','CAD',20,38,23],['CF','Central African Republic','XAF',3500,7000,4000],
+      ['TD','Chad','XAF',3500,7000,4000],['CL','Chile','CLP',9000,18000,11000],['CN','China','CNY',45,100,55],
+      ['CO','Colombia','COP',28000,60000,35000],['KM','Comoros','KMF',3000,6000,3500],['CG','Congo','XAF',4000,8500,5000],
+      ['CD','DR Congo','CDF',20000,45000,25000],['CR','Costa Rica','CRC',6000,12000,7500],['CI','Côte d’Ivoire','XOF',4000,8500,5000],
+      ['HR','Croatia','EUR',13,25,15],['CU','Cuba','CUP',1200,2500,1500],['CY','Cyprus','EUR',14,26,16],
+      ['CZ','Czechia','CZK',240,420,270],['DK','Denmark','DKK',135,240,155],['DJ','Djibouti','DJF',1500,3000,1800],
+      ['DM','Dominica','XCD',30,60,35],['DO','Dominican Republic','DOP',550,1150,650],['EC','Ecuador','USD',8,16,10],
+      ['EG','Egypt','EGP',220,480,260],['SV','El Salvador','USD',9,18,11],['GQ','Equatorial Guinea','XAF',5000,10000,6000],
+      ['ER','Eritrea','ERN',200,400,250],['EE','Estonia','EUR',12,24,14],['SZ','Eswatini','SZL',120,240,140],
+      ['ET','Ethiopia','ETB',450,950,550],['FJ','Fiji','FJD',22,45,26],['FI','Finland','EUR',14,26,15],
+      ['FR','France','EUR',16,30,18],['GA','Gabon','XAF',5000,10000,6000],['GM','Gambia','GMD',450,900,550],
+      ['GE','Georgia','GEL',25,55,30],['DE','Germany','EUR',14,25,15],['GH','Ghana','GHS',110,240,130],
+      ['GR','Greece','EUR',13,24,14],['GD','Grenada','XCD',30,65,35],['GT','Guatemala','GTQ',70,140,85],
+      ['GN','Guinea','GNF',60000,120000,75000],['GW','Guinea-Bissau','XOF',3500,7000,4500],['GY','Guyana','GYD',2200,4500,2600],
+      ['HT','Haiti','HTG',1200,2400,1400],['HN','Honduras','HNL',220,450,260],['HU','Hungary','HUF',3800,7500,4500],
+      ['IS','Iceland','ISK',2800,5200,3200],['IN','India','INR',350,800,450],['ID','Indonesia','IDR',75000,170000,90000],
+      ['IR','Iran','IRR',350000,750000,450000],['IQ','Iraq','IQD',12000,25000,15000],['IE','Ireland','EUR',16,29,17],
+      ['IL','Israel','ILS',65,130,75],['IT','Italy','EUR',15,28,16],['JM','Jamaica','JMD',1800,3800,2200],
+      ['JP','Japan','JPY',1500,3500,1600],['JO','Jordan','JOD',7,15,9],['KZ','Kazakhstan','KZT',3500,7500,4200],
+      ['KE','Kenya','KES',1100,2400,1300],['KI','Kiribati','AUD',14,28,16],['KW','Kuwait','KWD',4,9,5],
+      ['KG','Kyrgyzstan','KGS',650,1350,800],['LA','Laos','LAK',110000,240000,130000],['LV','Latvia','EUR',12,24,14],
+      ['LB','Lebanon','USD',12,25,14],['LS','Lesotho','LSL',110,220,130],['LR','Liberia','USD',10,22,12],
+      ['LY','Libya','LYD',35,75,45],['LI','Liechtenstein','CHF',24,42,28],['LT','Lithuania','EUR',12,24,14],
+      ['LU','Luxembourg','EUR',18,34,20],['MG','Madagascar','MGA',25000,55000,32000],['MW','Malawi','MWK',12000,25000,15000],
+      ['MY','Malaysia','MYR',25,60,32],['MV','Maldives','MVR',180,380,220],['ML','Mali','XOF',3500,7000,4200],
+      ['MT','Malta','EUR',14,26,16],['MH','Marshall Islands','USD',12,24,14],['MR','Mauritania','MRU',250,550,320],
+      ['MU','Mauritius','MUR',350,750,420],['MX','Mexico','MXN',220,450,260],['FM','Micronesia','USD',12,24,14],
+      ['MD','Moldova','MDL',160,320,190],['MC','Monaco','EUR',25,50,30],['MN','Mongolia','MNT',25000,55000,32000],
+      ['ME','Montenegro','EUR',12,24,14],['MA','Morocco','MAD',75,160,90],['MZ','Mozambique','MZN',550,1200,650],
+      ['MM','Myanmar','MMK',12000,26000,15000],['NA','Namibia','NAD',150,320,180],['NR','Nauru','AUD',16,32,20],
+      ['NP','Nepal','NPR',650,1400,800],['NL','Netherlands','EUR',15,28,17],['NZ','New Zealand','NZD',22,42,25],
+      ['NI','Nicaragua','NIO',280,600,340],['NE','Niger','XOF',3200,6500,4000],['NG','Nigeria','NGN',8000,18000,10000],
+      ['KP','North Korea','KPW',5000,10000,6000],['MK','North Macedonia','MKD',450,900,550],['NO','Norway','NOK',185,320,210],
+      ['OM','Oman','OMR',4,9,5],['PK','Pakistan','PKR',1200,2800,1500],['PW','Palau','USD',15,30,18],
+      ['PS','Palestine','ILS',45,95,55],['PA','Panama','USD',12,25,14],['PG','Papua New Guinea','PGK',40,85,50],
+      ['PY','Paraguay','PYG',55000,120000,65000],['PE','Peru','PEN',32,70,40],['PH','Philippines','PHP',350,800,450],
+      ['PL','Poland','PLN',42,75,48],['PT','Portugal','EUR',13,24,14],['QA','Qatar','QAR',55,120,65],
+      ['RO','Romania','RON',50,100,60],['RU','Russia','RUB',800,1700,950],['RW','Rwanda','RWF',8000,18000,10000],
+      ['KN','Saint Kitts and Nevis','XCD',35,70,40],['LC','Saint Lucia','XCD',35,70,40],['VC','Saint Vincent and the Grenadines','XCD',32,65,38],
+      ['WS','Samoa','WST',30,65,36],['SM','San Marino','EUR',15,28,17],['ST','São Tomé and Príncipe','STN',220,450,260],
+      ['SA','Saudi Arabia','SAR',45,100,55],['SN','Senegal','XOF',4500,9500,5500],['RS','Serbia','RSD',1100,2200,1300],
+      ['SC','Seychelles','SCR',220,460,260],['SL','Sierra Leone','SLE',180,380,220],['SG','Singapore','SGD',16,32,18],
+      ['SK','Slovakia','EUR',11,22,13],['SI','Slovenia','EUR',13,25,15],['SB','Solomon Islands','SBD',90,190,110],
+      ['SO','Somalia','USD',8,18,10],['ZA','South Africa','ZAR',160,340,190],['KR','South Korea','KRW',14000,28000,15000],
+      ['SS','South Sudan','SSP',12000,25000,15000],['ES','Spain','EUR',14,26,15],['LK','Sri Lanka','LKR',1800,4000,2200],
+      ['SD','Sudan','SDG',5000,11000,6000],['SR','Suriname','SRD',280,600,340],['SE','Sweden','SEK',130,230,145],
+      ['CH','Switzerland','CHF',24,42,28],['SY','Syria','SYP',65000,140000,80000],['TW','Taiwan','TWD',260,580,320],
+      ['TJ','Tajikistan','TJS',80,170,100],['TZ','Tanzania','TZS',18000,40000,22000],['TH','Thailand','THB',180,450,220],
+      ['TL','Timor-Leste','USD',8,16,10],['TG','Togo','XOF',3500,7000,4200],['TO','Tonga','TOP',25,55,30],
+      ['TT','Trinidad and Tobago','TTD',95,200,115],['TN','Tunisia','TND',25,55,32],['TR','Turkey','TRY',350,750,420],
+      ['TM','Turkmenistan','TMT',80,170,100],['TV','Tuvalu','AUD',15,30,18],['UG','Uganda','UGX',28000,60000,35000],
+      ['UA','Ukraine','UAH',320,680,380],['AE','United Arab Emirates','AED',65,140,75],['GB','United Kingdom','GBP',15,28,17],
+      ['US','United States','USD',18,35,20],['UY','Uruguay','UYU',550,1150,650],['UZ','Uzbekistan','UZS',80000,175000,95000],
+      ['VU','Vanuatu','VUV',1400,2900,1700],['VA','Vatican City','EUR',15,28,17],['VE','Venezuela','USD',10,22,12],
+      ['VN','Vietnam','VND',120000,280000,150000],['YE','Yemen','YER',3500,7500,4200],['ZM','Zambia','ZMW',180,380,220],
+      ['ZW','Zimbabwe','USD',10,22,12]
     ];
+
+    // Instant curated cities (Sweden 50 cities + global hubs + Vietnam top cities);
+    // all other countries automatically load their Top 20 largest cities by population!
+    const SEED_CITIES_BY_COUNTRY = {
+      SE: [
+        { id: 'eskilstuna-se', name: 'Eskilstuna', lat: 59.3712, lon: 16.5098, curated: true },
+        { id: 'vasteras-se', name: 'Västerås', lat: 59.6099, lon: 16.5448, curated: true },
+        { id: 'stockholm-se', name: 'Stockholm', lat: 59.3293, lon: 18.0686, curated: true },
+        { id: 'gothenburg-se', name: 'Gothenburg', lat: 57.7089, lon: 11.9746, curated: true },
+        { id: 'malmo-se', name: 'Malmö', lat: 55.6050, lon: 13.0038, curated: true },
+        { id: 'uppsala-se', name: 'Uppsala', lat: 59.8586, lon: 17.6389, curated: true },
+        { id: 'orebro-se', name: 'Örebro', lat: 59.2753, lon: 15.2134 },
+        { id: 'linkoping-se', name: 'Linköping', lat: 58.4108, lon: 15.6214 },
+        { id: 'norrkoping-se', name: 'Norrköping', lat: 58.5877, lon: 16.1924 },
+        { id: 'helsingborg-se', name: 'Helsingborg', lat: 56.0465, lon: 12.6945 },
+        { id: 'jonkoping-se', name: 'Jönköping', lat: 57.7826, lon: 14.1618 },
+        { id: 'lund-se', name: 'Lund', lat: 55.7047, lon: 13.1910 },
+        { id: 'umea-se', name: 'Umeå', lat: 63.8258, lon: 20.2630 },
+        { id: 'gavle-se', name: 'Gävle', lat: 60.6749, lon: 17.1413 },
+        { id: 'sodertalje-se', name: 'Södertälje', lat: 59.1955, lon: 17.6253 },
+        { id: 'boras-se', name: 'Borås', lat: 57.7210, lon: 12.9401 },
+        { id: 'halmstad-se', name: 'Halmstad', lat: 56.6745, lon: 12.8578 },
+        { id: 'vaxjo-se', name: 'Växjö', lat: 56.8790, lon: 14.8059 },
+        { id: 'karlstad-se', name: 'Karlstad', lat: 59.4022, lon: 13.5115 },
+        { id: 'sundsvall-se', name: 'Sundsvall', lat: 62.3908, lon: 17.3069 },
+        { id: 'lulea-se', name: 'Luleå', lat: 65.5848, lon: 22.1567 },
+        { id: 'trollhattan-se', name: 'Trollhättan', lat: 58.2837, lon: 12.2886 },
+        { id: 'ostersund-se', name: 'Östersund', lat: 63.1792, lon: 14.6357 },
+        { id: 'borlange-se', name: 'Borlänge', lat: 60.4858, lon: 15.4371 },
+        { id: 'falun-se', name: 'Falun', lat: 60.6065, lon: 15.6355 },
+        { id: 'kalmar-se', name: 'Kalmar', lat: 56.6634, lon: 16.3568 },
+        { id: 'kristianstad-se', name: 'Kristianstad', lat: 56.0294, lon: 14.1567 },
+        { id: 'karlskrona-se', name: 'Karlskrona', lat: 56.1612, lon: 15.5869 },
+        { id: 'skovde-se', name: 'Skövde', lat: 58.3903, lon: 13.8461 },
+        { id: 'uddevalla-se', name: 'Uddevalla', lat: 58.3498, lon: 11.9381 },
+        { id: 'varberg-se', name: 'Varberg', lat: 57.1071, lon: 12.2521 },
+        { id: 'nykoping-se', name: 'Nyköping', lat: 58.7530, lon: 17.0079 },
+        { id: 'strangnas-se', name: 'Strängnäs', lat: 59.3774, lon: 17.0312 },
+        { id: 'katrineholm-se', name: 'Katrineholm', lat: 58.9959, lon: 16.2072 },
+        { id: 'enkoping-se', name: 'Enköping', lat: 59.6357, lon: 17.0777 },
+        { id: 'koping-se', name: 'Köping', lat: 59.5140, lon: 15.9926 },
+        { id: 'visby-se', name: 'Visby', lat: 57.6348, lon: 18.2948 },
+        { id: 'skelleftea-se', name: 'Skellefteå', lat: 64.7507, lon: 20.9528 },
+        { id: 'ornskoldsvik-se', name: 'Örnsköldsvik', lat: 63.2900, lon: 18.7166 },
+        { id: 'motala-se', name: 'Motala', lat: 58.5371, lon: 15.0365 },
+        { id: 'landskrona-se', name: 'Landskrona', lat: 55.8703, lon: 12.8301 },
+        { id: 'trelleborg-se', name: 'Trelleborg', lat: 55.3760, lon: 13.1574 },
+        { id: 'ystad-se', name: 'Ystad', lat: 55.4295, lon: 13.8200 },
+        { id: 'alingsas-se', name: 'Alingsås', lat: 57.9300, lon: 12.5362 },
+        { id: 'lidkoping-se', name: 'Lidköping', lat: 58.5035, lon: 13.1571 },
+        { id: 'sandviken-se', name: 'Sandviken', lat: 60.6216, lon: 16.7759 },
+        { id: 'kiruna-se', name: 'Kiruna', lat: 67.8558, lon: 20.2253 },
+        { id: 'pitea-se', name: 'Piteå', lat: 65.3172, lon: 21.4794 },
+        { id: 'hudiksvall-se', name: 'Hudiksvall', lat: 61.7274, lon: 17.1074 },
+        { id: 'norrtalje-se', name: 'Norrtälje', lat: 59.7596, lon: 18.7014 }
+      ],
+      NO: [{ id: 'oslo-no', name: 'Oslo', lat: 59.9139, lon: 10.7522, curated: true }],
+      DK: [{ id: 'copenhagen-dk', name: 'Copenhagen', lat: 55.6761, lon: 12.5683, curated: true }],
+      GB: [{ id: 'london-gb', name: 'London', lat: 51.5074, lon: -0.1278, curated: true }],
+      US: [{ id: 'new-york-us', name: 'New York', lat: 40.7128, lon: -74.0060, curated: true }],
+      FR: [{ id: 'paris-fr', name: 'Paris', lat: 48.8566, lon: 2.3522, curated: true }],
+      IT: [{ id: 'rome-it', name: 'Rome', lat: 41.9028, lon: 12.4964, curated: true }],
+      ES: [{ id: 'barcelona-es', name: 'Barcelona', lat: 41.3874, lon: 2.1686, curated: true }],
+      DE: [{ id: 'berlin-de', name: 'Berlin', lat: 52.5200, lon: 13.4050, curated: true }],
+      NL: [{ id: 'amsterdam-nl', name: 'Amsterdam', lat: 52.3676, lon: 4.9041, curated: true }],
+      JP: [{ id: 'tokyo-jp', name: 'Tokyo', lat: 35.6762, lon: 139.6503, curated: true }],
+      VN: [
+        { id: 'ho-chi-minh-city-vn', name: 'Ho Chi Minh City', lat: 10.8231, lon: 106.6297 },
+        { id: 'hanoi-vn', name: 'Hanoi', lat: 21.0278, lon: 105.8342 },
+        { id: 'da-nang-vn', name: 'Da Nang', lat: 16.0544, lon: 108.2022 },
+        { id: 'hai-phong-vn', name: 'Hai Phong', lat: 20.8449, lon: 106.6881 },
+        { id: 'can-tho-vn', name: 'Can Tho', lat: 10.0452, lon: 105.7469 },
+        { id: 'nha-trang-vn', name: 'Nha Trang', lat: 12.2388, lon: 109.1967 },
+        { id: 'hue-vn', name: 'Hue', lat: 16.4637, lon: 107.5909 },
+        { id: 'vung-tau-vn', name: 'Vung Tau', lat: 10.3460, lon: 107.0843 },
+        { id: 'da-lat-vn', name: 'Da Lat', lat: 11.9404, lon: 108.4583 },
+        { id: 'hoi-an-vn', name: 'Hoi An', lat: 15.8801, lon: 108.3380 },
+        { id: 'quy-nhon-vn', name: 'Quy Nhon', lat: 13.7830, lon: 109.2197 },
+        { id: 'bien-hoa-vn', name: 'Bien Hoa', lat: 10.9574, lon: 106.8427 },
+        { id: 'vinh-vn', name: 'Vinh', lat: 18.6796, lon: 105.6813 },
+        { id: 'ha-long-vn', name: 'Ha Long', lat: 20.9599, lon: 107.0425 },
+        { id: 'buon-ma-thuot-vn', name: 'Buon Ma Thuot', lat: 12.6667, lon: 108.0500 },
+        { id: 'phu-quoc-vn', name: 'Phu Quoc', lat: 10.2899, lon: 103.9840 },
+        { id: 'phan-thiet-vn', name: 'Phan Thiet', lat: 10.9289, lon: 108.1021 },
+        { id: 'thai-nguyen-vn', name: 'Thai Nguyen', lat: 21.5672, lon: 105.8252 },
+        { id: 'nam-dinh-vn', name: 'Nam Dinh', lat: 20.4388, lon: 106.1621 },
+        { id: 'rach-gia-vn', name: 'Rach Gia', lat: 10.0125, lon: 105.0809 }
+      ]
+    };
+
+    const WORLD_DIRECTORY = RAW_ALL_COUNTRIES.map(([code, name, currency, budgetMax, dinnerBudgetMax, avgPrice]) => ({
+      code,
+      name,
+      flag: codeToFlag(code),
+      currency,
+      budgetMax,
+      dinnerBudgetMax,
+      avgPrice,
+      cities: SEED_CITIES_BY_COUNTRY[code] ? [...SEED_CITIES_BY_COUNTRY[code]] : []
+    }));
 
     function getCountryConfigByCode(code) {
       const found = WORLD_DIRECTORY.find(c => c.code === (code || '').toUpperCase());
-      return found || { code: (code || 'GL').toUpperCase(), name: 'International', flag: '🌍', currency: 'EUR', budgetMax: 16, dinnerBudgetMax: 30, avgPrice: 18, cities: [] };
+      return found || { code: (code || 'GL').toUpperCase(), name: 'International', flag: codeToFlag(code), currency: 'EUR', budgetMax: 16, dinnerBudgetMax: 30, avgPrice: 18, cities: [] };
     }
 
     // =========================================================================
-    // 3. CURATED 4.0★+ DIRECTORIES (ESKILSTUNA 59, VÄSTERÅS 18 + GLOBAL HUBS)
+    // 3. CURATED DIRECTORIES (ESKILSTUNA 59 + VÄSTERÅS 18 + GLOBAL HUBS)
     // =========================================================================
     const LUNCH_ONLY_IDS = new Set([
-      'esk-heat', 'esk-brunnsta-vardshus', 'esk-torshalla-gk', 'esk-slagsta',
-      'esk-p2', 'esk-bistro-wasby', 'esk-viktoria', 'esk-kvarnen-torshalla',
-      'esk-cafe-runt-hornet', 'esk-cafe-langtan', 'vas-heat-koppar'
+      'esk-heat', 'esk-brunnsta-vardshus', 'esk-torshalla-gk', 'esk-p2',
+      'esk-viktoria', 'esk-slagsta', 'esk-kvarnen-torshalla',
+      'esk-cafe-runt-hornet', 'esk-cafe-langtan', 'esk-bistro-wasby'
     ]);
 
     function hydrateCityList(rawList, cityName, countryName, currency) {
       return rawList.map(r => {
         const servesDinner = r.servesDinner !== undefined ? r.servesDinner : !LUNCH_ONLY_IDS.has(r.id);
-        const dinnerPrice = r.dinnerPrice || Math.round(r.price * 1.48);
+        const dinnerPrice = r.dinnerPrice || Math.round((r.price || 140) * 1.45);
         return {
           ...r,
-          currency: r.currency || currency,
+          currency: r.currency || currency || 'SEK',
           cityName,
           countryName,
-          servesLunch: r.servesLunch !== false,
+          servesLunch: r.servesLunch !== undefined ? r.servesLunch : true,
           servesDinner,
           dinnerPrice,
-          dinnerPriceNote: r.dinnerPriceNote || `Est. ${dinnerPrice} ${currency} • Evening à la carte menu`,
-          dinnerHours: r.dinnerHours || 'Mon–Sun 16:30–22:00',
+          dinnerPriceNote: r.dinnerPriceNote || `Est. ${dinnerPrice} ${r.currency || currency || 'SEK'} • Evening à la carte menu`,
+          dinnerHours: r.dinnerHours || 'Mon–Sun 16:00–21:30',
           dinnerWaitMin: r.dinnerWaitMin || Math.min(20, (r.waitMin || 9) + 4),
           dinnerMenu: r.dinnerMenu || [
             r.menu[0],
-            r.menu[1] || 'Seasonal evening plates & house specialties',
-            'Full evening menu & drinks available — check Website or Google Maps'
+            r.menu[1] || 'Evening dining & seasonal mains',
+            'Full evening menu available — check Website or Google Maps for current specials'
           ]
         };
       });
@@ -2854,13 +2894,21 @@
       syncBodyModalLock();
     }
 
-    // Location Picker Modal
+    // Location Picker Modal (All 195 Countries + Top 20 Largest Cities)
+    let activeCountryFetchId = 0;
+
     function openLocationModal() {
-      populateCountrySelect();
-      document.getElementById('citySearchInput').value = '';
+      const cf = document.getElementById('countryFilterInput');
+      const cfClear = document.getElementById('countryFilterClearBtn');
+      if (cf) cf.value = '';
+      if (cfClear) cfClear.classList.remove('visible');
+      populateCountrySelect('');
+      const cs = document.getElementById('citySearchInput');
       const cityClear = document.getElementById('citySearchClearBtn');
+      const csResults = document.getElementById('citySearchResults');
+      if (cs) cs.value = '';
       if (cityClear) cityClear.classList.remove('visible');
-      document.getElementById('citySearchResults').innerHTML = '';
+      if (csResults) csResults.innerHTML = '';
       document.getElementById('locationModal').classList.add('open');
       syncBodyModalLock();
     }
@@ -2870,24 +2918,148 @@
       syncBodyModalLock();
     }
 
-    function populateCountrySelect() {
+    function populateCountrySelect(filterText = '') {
       const sel = document.getElementById('countrySelect');
+      const q = (filterText || '').trim().toLowerCase();
+      const matches = WORLD_DIRECTORY.filter(c =>
+        !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase() === q
+      );
+
       sel.innerHTML = '';
-      for (const c of WORLD_DIRECTORY) {
+      if (matches.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = `No country matches "${filterText}"`;
+        sel.appendChild(opt);
+        document.getElementById('countryCityGrid').innerHTML = '';
+        document.getElementById('cityGridCount').textContent = '';
+        return;
+      }
+
+      const activeCode = state.activeCity.countryCode || 'SE';
+      const hasActive = matches.some(c => c.code === activeCode);
+      const selectedCode = (!q && hasActive) ? activeCode : matches[0].code;
+
+      for (const c of matches) {
         const opt = document.createElement('option');
         opt.value = c.code;
-        opt.textContent = `${c.flag} ${c.name} (${c.cities.length} ${c.cities.length === 1 ? 'city' : 'cities'})`;
-        if (c.code === state.activeCity.countryCode) opt.selected = true;
+        opt.textContent = `${c.flag} ${c.name}`;
+        if (c.code === selectedCode) opt.selected = true;
         sel.appendChild(opt);
       }
-      renderCountryCities(sel.value || 'SE');
+      renderCountryCities(selectedCode);
     }
 
-    function renderCountryCities(countryCode) {
-      const cfg = getCountryConfigByCode(countryCode);
+    async function fetchTopCitiesForCountry(cfg) {
+      if (cfg.cities && cfg.cities.length >= 20) return cfg.cities;
+
+      const cacheKey = `${COUNTRY_CITIES_CACHE_PREFIX}${cfg.code}`;
+      try {
+        const cachedRaw = localStorage.getItem(cacheKey);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && Array.isArray(cached.cities) && cached.cities.length > 0 && (Date.now() - cached.ts) < 604800000) {
+            return mergeCountryCities(cfg.cities, cached.cities);
+          }
+        }
+      } catch (e) {}
+
+      let fetched = [];
+      try {
+        const odsUrl = `https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/geonames-all-cities-with-a-population-1000/records?where=country_code%3D%22${encodeURIComponent(cfg.code)}%22&order_by=population%20DESC&limit=25`;
+        const res = await fetchWithTimeout(odsUrl, {}, 6500);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.results)) {
+            const seen = new Set();
+            for (const item of data.results) {
+              const name = (item.name || item.ascii_name || '').trim();
+              const coords = item.coordinates || {};
+              if (!name || coords.lat == null || coords.lon == null) continue;
+              const key = name.toLowerCase();
+              if (seen.has(key)) continue;
+              seen.add(key);
+              fetched.push({
+                id: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${cfg.code.toLowerCase()}`,
+                name,
+                lat: Number(coords.lat),
+                lon: Number(coords.lon),
+                curated: false
+              });
+              if (fetched.length >= 20) break;
+            }
+          }
+        }
+      } catch (e) {}
+
+      if (fetched.length === 0) {
+        try {
+          const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=${encodeURIComponent(cfg.code.toLowerCase())}&featuretype=city&limit=20&q=${encodeURIComponent(cfg.name)}`;
+          const res = await fetchWithTimeout(nomUrl, { headers: { 'Accept-Language': 'en' } }, 6500);
+          if (res.ok) {
+            const data = await res.json();
+            const seen = new Set();
+            for (const item of data) {
+              const addr = item.address || {};
+              const name = (addr.city || addr.town || addr.municipality || (item.display_name || '').split(',')[0] || '').trim();
+              if (!name) continue;
+              const key = name.toLowerCase();
+              if (seen.has(key)) continue;
+              seen.add(key);
+              fetched.push({
+                id: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${cfg.code.toLowerCase()}`,
+                name,
+                lat: parseFloat(item.lat),
+                lon: parseFloat(item.lon),
+                curated: false
+              });
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (fetched.length > 0) {
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), cities: fetched }));
+        } catch (e) {}
+      }
+      return mergeCountryCities(cfg.cities, fetched);
+    }
+
+    function mergeCountryCities(seedList, dynamicList) {
+      const out = [];
+      const seen = new Set();
+      for (const c of (seedList || [])) {
+        const k = c.name.toLowerCase();
+        if (!seen.has(k)) {
+          seen.add(k);
+          out.push(c);
+        }
+      }
+      for (const c of (dynamicList || [])) {
+        const k = c.name.toLowerCase();
+        if (!seen.has(k)) {
+          seen.add(k);
+          out.push(c);
+        }
+        if (out.length >= 20 && (seedList || []).length < 20) break;
+      }
+      return out;
+    }
+
+    function paintCityButtons(cfg, cities) {
       const grid = document.getElementById('countryCityGrid');
+      const countEl = document.getElementById('cityGridCount');
       grid.innerHTML = '';
-      for (const city of cfg.cities) {
+
+      if (!cities || cities.length === 0) {
+        countEl.textContent = '';
+        grid.innerHTML = `<div class="city-loading-row">Type any city in ${cfg.name} in the search box above</div>`;
+        return;
+      }
+
+      countEl.textContent = `${cities.length} ${cities.length === 1 ? 'city' : 'cities'}`;
+      for (const city of cities) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `city-pill-btn ${state.activeCity.id === city.id ? 'active' : ''}`;
@@ -2911,6 +3083,30 @@
         });
         grid.appendChild(btn);
       }
+    }
+
+    async function renderCountryCities(countryCode) {
+      const cfg = getCountryConfigByCode(countryCode);
+      const grid = document.getElementById('countryCityGrid');
+      const countEl = document.getElementById('cityGridCount');
+      const reqId = ++activeCountryFetchId;
+
+      if (cfg.cities && cfg.cities.length >= 20) {
+        paintCityButtons(cfg, cfg.cities);
+        return;
+      }
+
+      if (cfg.cities && cfg.cities.length > 0) {
+        paintCityButtons(cfg, cfg.cities);
+        countEl.textContent = `Loading top 20…`;
+      } else {
+        countEl.textContent = `Loading…`;
+        grid.innerHTML = `<div class="city-loading-row"><div class="spinner" style="width:18px;height:18px;border-width:2px;"></div><span>Loading top 20 cities in ${cfg.name}…</span></div>`;
+      }
+
+      const topCities = await fetchTopCitiesForCountry(cfg);
+      if (reqId !== activeCountryFetchId) return;
+      paintCityButtons(cfg, topCities);
     }
 
     let citySearchTimer = null;
@@ -3297,7 +3493,25 @@
         if (e.target.id === 'locationModal') closeLocationModal();
       });
       document.getElementById('modalGpsBtn').addEventListener('click', detectCurrentLocation);
-      document.getElementById('countrySelect').addEventListener('change', (e) => renderCountryCities(e.target.value));
+      document.getElementById('countrySelect').addEventListener('change', (e) => {
+        if (e.target.value) renderCountryCities(e.target.value);
+      });
+      document.getElementById('countryFilterInput').addEventListener('input', (e) => {
+        const val = e.target.value;
+        const cfClear = document.getElementById('countryFilterClearBtn');
+        if (cfClear) cfClear.classList.toggle('visible', val.length > 0);
+        populateCountrySelect(val);
+      });
+      document.getElementById('countryFilterClearBtn').addEventListener('click', () => {
+        const inp = document.getElementById('countryFilterInput');
+        if (inp) {
+          inp.value = '';
+          inp.focus();
+        }
+        const cfClear = document.getElementById('countryFilterClearBtn');
+        if (cfClear) cfClear.classList.remove('visible');
+        populateCountrySelect('');
+      });
       document.getElementById('citySearchInput').addEventListener('input', (e) => handleCitySearch(e.target.value));
       document.getElementById('citySearchClearBtn').addEventListener('click', () => {
         const inp = document.getElementById('citySearchInput');
@@ -3309,6 +3523,16 @@
       });
 
       // Install Modal Controls
+      const closeInstall = () => {
+        document.getElementById('installModal').classList.remove('open');
+        syncBodyModalLock();
+      };
+      document.getElementById('closeInstallBtn').addEventListener('click', closeInstall);
+      document.getElementById('closeInstallDoneBtn').addEventListener('click', closeInstall);
+      document.getElementById('installModal').addEventListener('click', (e) => {
+        if (e.target.id === 'installModal') closeInstall();
+      });
+
       // Keyboard Shortcuts: Escape closes modals, "/" focuses search
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
