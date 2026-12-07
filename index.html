@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="EskilBite" />
   <meta id="metaThemeColor" name="theme-color" content="#080c14" />
   <title>EskilBite — Eskilstuna Lunch Picker</title>
@@ -115,26 +115,36 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
+    html {
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      min-height: 100%;
       background-color: var(--bg-main);
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overflow: hidden;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
       -webkit-font-smoothing: antialiased;
-    }
-
-    /* Hide scrollbars while keeping full smooth touch & wheel scrolling */
-    #appScroller,
-    .modal-body,
-    .no-scrollbar {
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
-    #appScroller::-webkit-scrollbar,
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      min-height: 100lvh;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    /* Hide scrollbars while keeping full smooth native touch & wheel scrolling */
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
     .modal-body::-webkit-scrollbar,
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -142,32 +152,28 @@
       height: 0;
     }
 
-    #appScroller {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      background-color: var(--bg-main);
-      overflow-y: auto;
-      overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: contain;
-      padding-bottom: calc(24px + var(--safe-bottom));
+    .modal-body,
+    .no-scrollbar {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
 
-    /* Crisp Solid Sticky Header (No transform/blur layer to keep Retina text razor-sharp on iOS) */
+    #appScroller {
+      width: 100%;
+      min-height: 100dvh;
+      min-height: 100lvh;
+      background-color: var(--bg-main);
+      padding-bottom: calc(28px + var(--safe-bottom));
+    }
+
+    /* Crisp Retina Header in Normal Document Flow (Prevents iOS Sticky/Fixed Blur) */
     .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      position: relative;
+      z-index: 20;
       background-color: var(--bg-header);
       border-bottom: 1px solid var(--border-subtle);
-      padding: calc(8px + var(--safe-top)) calc(14px + var(--safe-right)) 9px calc(14px + var(--safe-left));
-      transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
-    }
-    .app-header.scrolled {
-      border-bottom-color: rgba(148, 163, 184, 0.24);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      padding: calc(12px + var(--safe-top)) calc(14px + var(--safe-right)) 11px calc(14px + var(--safe-left));
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
     .header-inner {
@@ -246,6 +252,7 @@
       transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
       user-select: none;
       -webkit-user-select: none;
+      white-space: nowrap;
     }
     .btn-pill:active {
       transform: scale(0.96);
@@ -256,75 +263,6 @@
       height: 34px;
       padding: 0;
       font-size: 15px;
-    }
-
-    .btn-saved-header {
-      background: rgba(244, 63, 94, 0.14);
-      border-color: rgba(244, 63, 94, 0.38);
-      color: #fda4af;
-    }
-    [data-theme="light"] .btn-saved-header {
-      background: rgba(244, 63, 94, 0.1);
-      color: #e11d48;
-    }
-    .btn-saved-header.active {
-      background: var(--rose);
-      border-color: var(--rose);
-      color: #ffffff;
-    }
-
-    .btn-version {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
-      color: var(--text-secondary);
-      padding: 7px 9px;
-    }
-
-    /* Main Content Container */
-    .main-wrap {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 10px calc(12px + var(--safe-right)) 16px calc(12px + var(--safe-left));
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    /* Hero / Dice Banner */
-    .hero-card {
-      background: var(--hero-bg);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 12px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: var(--card-shadow);
-    }
-
-    .btn-pill {
-      appearance: none;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 8px 12px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-    .btn-pill:active {
-      transform: scale(0.96);
     }
 
     .btn-saved-header {
@@ -349,10 +287,10 @@
     .main-wrap {
       max-width: 1080px;
       margin: 0 auto;
-      padding: 10px calc(12px + var(--safe-right)) 16px calc(12px + var(--safe-left));
+      padding: 12px calc(12px + var(--safe-right)) 16px calc(12px + var(--safe-left));
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
     }
 
     /* Hero / Dice Banner */
@@ -785,223 +723,6 @@
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--text-secondary);
-    }
-
-    .badge-value {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(16, 185, 129, 0.16);
-      color: #10b981;
-    }
-
-    .badge-open {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(14, 165, 233, 0.15);
-      color: #0284c7;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    [data-theme="dark"] .badge-open,
-    :root:not([data-theme="light"]) .badge-open {
-      color: #7dd3fc;
-    }
-    .badge-open::before {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .rest-name {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text-primary);
-      line-height: 1.25;
-    }
-
-    .rest-area {
-      margin: 2px 0 0;
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-
-    .card-right-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .rating-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.36);
-      color: #d97706;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 9px;
-      white-space: nowrap;
-    }
-    :root:not([data-theme="light"]) .rating-pill {
-      color: #fcd34d;
-    }
-    .rating-reviews {
-      font-weight: 600;
-      font-size: 10px;
-      opacity: 0.85;
-    }
-
-    .fav-btn {
-      appearance: none;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
-      color: var(--text-secondary);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 15px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
-    }
-    .fav-btn.saved {
-      background: rgba(244, 63, 94, 0.2);
-      border-color: rgba(244, 63, 94, 0.5);
-      color: #fb7185;
-    }
-    .fav-btn:active {
-      transform: scale(0.9);
-    }
-
-    .menu-preview {
-      background: var(--bg-subtle-box);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .menu-preview-label {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--accent);
-    }
-
-    .menu-preview-items {
-      margin: 0;
-      padding-left: 15px;
-      font-size: 12px;
-      color: var(--text-menu);
-      line-height: 1.4;
-    }
-    .menu-preview-items li {
-      margin-bottom: 2px;
-    }
-
-    .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .price-box {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-    .price-main {
-      font-size: 17px;
-      font-weight: 900;
-      letter-spacing: -0.01em;
-      color: var(--text-primary);
-    }
-    .price-hours {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .card-cta {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-      padding: 6px 10px;
-      border-radius: 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-      transition: background-color 0.15s ease;
-    }
-    .rest-card:hover .card-cta {
-      background: rgba(245, 158, 11, 0.2);
-    }
-    .rest-card:hover {
-      background: var(--bg-card-hover);
-      border-color: rgba(245, 158, 11, 0.42);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
-      transform: translateY(-2px);
-    }
-    .rest-card:active {
-      transform: scale(0.985);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .card-title-wrap {
-      min-width: 0;
-    }
-
-    .card-badges {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-      margin-bottom: 5px;
-    }
-
-    .badge-cat {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
       background: var(--badge-cat-bg);
       color: var(--badge-cat-text);
     }
@@ -1252,21 +973,21 @@
     .back-top-btn.visible {
       opacity: 1;
       pointer-events: auto;
-      transform: translateY(0);
-    }
-
-    /* Centered Detail Modal on All Devices */
+    /* Centered Detail Modal Covering Full iOS Viewport (Zero Bottom White Bar) */
     .modal-backdrop {
       position: fixed;
-      inset: 0;
+      top: -60px;
+      left: 0;
+      right: 0;
+      bottom: -90px;
       z-index: 50;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(2, 6, 23, 0.74);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left));
+      padding: calc(74px + var(--safe-top)) calc(14px + var(--safe-right)) calc(104px + var(--safe-bottom)) calc(14px + var(--safe-left));
     }
     .modal-backdrop.open {
       display: flex;
@@ -1449,7 +1170,7 @@
             <span>Saved (<span id="headerSavedCount">0</span>)</span>
           </button>
           <button id="checkUpdateBtn" type="button" class="btn-pill btn-version" title="Check for updates">
-            <span id="versionLabel">v2.1.0</span>
+            <span id="versionLabel">v2.1.1</span>
           </button>
         </div>
       </div>
@@ -1598,7 +1319,7 @@
     // ==========================================
     // 1. VERSION & SCHEMA CONFIGURATION
     // ==========================================
-    const APP_VERSION = 'v2.1.0';
+    const APP_VERSION = 'v2.1.1';
     const STORAGE_KEY = 'eskilbite_state_v6';
     const SCHEMA_VERSION = 6;
 
@@ -3343,7 +3064,15 @@
 
       const modal = document.getElementById('detailModal');
       modal.classList.add('open');
-      document.getElementById('appScroller').style.overflowY = 'hidden';
+      document.documentElement.style.overflowY = 'hidden';
+      document.body.style.overflowY = 'hidden';
+    }
+
+    function closeDetailModal() {
+      activeModalRestaurantId = null;
+      document.getElementById('detailModal').classList.remove('open');
+      document.documentElement.style.overflowY = 'auto';
+      document.body.style.overflowY = '';
     }
 
     function closeDetailModal() {
@@ -3427,7 +3156,7 @@
           document.getElementById('searchInput').value = '';
         }
         renderAll();
-        document.getElementById('appScroller').scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
       // Version check button
@@ -3519,19 +3248,19 @@
         }
       });
 
-      // Scroll listener for header elevation & Back-to-Top pill
-      const scroller = document.getElementById('appScroller');
-      const header = document.getElementById('appHeader');
+      // Scroll listener for Back-to-Top pill (works on native window & iframe scroll)
       const backTopBtn = document.getElementById('backTopBtn');
 
-      scroller.addEventListener('scroll', () => {
-        const y = scroller.scrollTop;
-        header.classList.toggle('scrolled', y > 12);
+      const handleScroll = () => {
+        const y = window.scrollY || document.documentElement.scrollTop || 0;
         backTopBtn.classList.toggle('visible', y > 360);
-      }, { passive: true });
+      };
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      document.documentElement.addEventListener('scroll', handleScroll, { passive: true });
 
       backTopBtn.addEventListener('click', () => {
-        scroller.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
       // Initial render & background version check
