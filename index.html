@@ -166,6 +166,11 @@
       padding-top: calc(10px + var(--safe-top));
       padding-bottom: calc(28px + var(--safe-bottom));
     }
+    @media (pointer: coarse), (max-width: 1024px) {
+      #appScroller {
+        padding-top: calc(22px + var(--safe-top));
+      }
+    }
 
     /* Seamless Top Bar */
     .top-nav {
@@ -178,13 +183,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
       cursor: pointer;
       user-select: none;
@@ -1192,7 +1197,7 @@
             <span>Saved (<span id="headerSavedCount">0</span>)</span>
           </button>
           <button id="checkUpdateBtn" type="button" class="btn-pill btn-version" title="Check for updates">
-            <span id="versionLabel">v2.1.6</span>
+            <span id="versionLabel">v2.1.7</span>
           </button>
         </div>
       </div>
@@ -1341,7 +1346,7 @@
     // ==========================================
     // 1. VERSION & SCHEMA CONFIGURATION
     // ==========================================
-    const APP_VERSION = 'v2.1.6';
+    const APP_VERSION = 'v2.1.7';
     const STORAGE_KEY = 'eskilbite_state_v6';
     const SCHEMA_VERSION = 6;
 
