@@ -163,22 +163,18 @@
       min-height: 100dvh;
       min-height: 100lvh;
       background-color: var(--bg-main);
+      padding-top: calc(14px + var(--safe-top));
       padding-bottom: calc(28px + var(--safe-bottom));
     }
 
-    /* Crisp Retina Header in Normal Document Flow (Prevents iOS Sticky/Fixed Blur) */
-    .app-header {
-      position: relative;
-      z-index: 20;
-      background-color: var(--bg-header);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: calc(12px + var(--safe-top)) calc(14px + var(--safe-right)) 11px calc(14px + var(--safe-left));
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+    /* Seamless Top Bar (Zero Sticky/Fixed Layering -> Prevents iOS Top-Edge Blur) */
+    .top-nav {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 4px calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
     }
 
     .header-inner {
-      max-width: 1080px;
-      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -905,18 +901,24 @@
     }
 
     .card-cta {
+      appearance: none;
+      font-family: inherit;
       font-size: 12px;
       font-weight: 700;
       color: var(--accent-soft-text);
       background: var(--accent-soft-bg);
       border: 1px solid var(--accent-soft-border);
-      padding: 6px 10px;
+      padding: 7px 11px;
       border-radius: 10px;
       display: inline-flex;
       align-items: center;
       gap: 4px;
       flex-shrink: 0;
-      transition: filter 0.15s ease;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+    .card-cta:active {
+      transform: scale(0.96);
     }
     .rest-card:hover .card-cta {
       filter: brightness(1.06);
@@ -956,7 +958,6 @@
       appearance: none;
       border: 1px solid var(--accent-soft-border);
       background: var(--backtop-bg);
-      backdrop-filter: blur(10px);
       color: var(--backtop-text);
       font-family: inherit;
       font-size: 12px;
@@ -973,21 +974,19 @@
     .back-top-btn.visible {
       opacity: 1;
       pointer-events: auto;
-    /* Centered Detail Modal Covering Full iOS Viewport (Zero Bottom White Bar) */
+      transform: translateY(0);
+    }
+
+    /* Centered Detail Modal Covering Full iOS Viewport */
     .modal-backdrop {
       position: fixed;
-      top: -60px;
-      left: 0;
-      right: 0;
-      bottom: -90px;
-      z-index: 50;
+      inset: 0;
+      z-index: 100;
       background: rgba(2, 6, 23, 0.74);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: calc(74px + var(--safe-top)) calc(14px + var(--safe-right)) calc(104px + var(--safe-bottom)) calc(14px + var(--safe-left));
+      padding: calc(16px + var(--safe-top)) calc(14px + var(--safe-right)) calc(16px + var(--safe-bottom)) calc(14px + var(--safe-left));
     }
     .modal-backdrop.open {
       display: flex;
@@ -996,7 +995,7 @@
     .modal-sheet {
       width: 100%;
       max-width: 540px;
-      max-height: 84dvh;
+      max-height: 86dvh;
       background: var(--modal-bg);
       border: 1px solid var(--border-subtle);
       border-radius: 22px;
@@ -1023,6 +1022,8 @@
     .modal-body {
       padding: 16px 18px 20px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -1143,12 +1144,12 @@
 </head>
 <body>
   <div id="appScroller">
-    <!-- Sticky Header -->
-    <header id="appHeader" class="app-header">
+    <!-- Seamless Top Navigation Bar -->
+    <div id="appHeader" class="top-nav">
       <div class="header-inner">
         <div class="brand">
           <div class="brand-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#080c14" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#080c14" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision">
               <path d="M4 15h16" />
               <path d="M5 15a7 7 0 0 1 14 0" />
               <path d="M12 5v3" />
@@ -1170,11 +1171,11 @@
             <span>Saved (<span id="headerSavedCount">0</span>)</span>
           </button>
           <button id="checkUpdateBtn" type="button" class="btn-pill btn-version" title="Check for updates">
-            <span id="versionLabel">v2.1.1</span>
+            <span id="versionLabel">v2.1.2</span>
           </button>
         </div>
       </div>
-    </header>
+    </div>
 
     <!-- Main Content -->
     <main class="main-wrap">
@@ -1319,7 +1320,7 @@
     // ==========================================
     // 1. VERSION & SCHEMA CONFIGURATION
     // ==========================================
-    const APP_VERSION = 'v2.1.1';
+    const APP_VERSION = 'v2.1.2';
     const STORAGE_KEY = 'eskilbite_state_v6';
     const SCHEMA_VERSION = 6;
 
@@ -2511,7 +2512,7 @@
       const iconEl = document.getElementById('themeIcon');
       if (iconEl) iconEl.textContent = resolved === 'light' ? '🌙' : '☀️';
       const metaTheme = document.getElementById('metaThemeColor');
-      if (metaTheme) metaTheme.setAttribute('content', resolved === 'light' ? '#ffffff' : '#080c14');
+      if (metaTheme) metaTheme.setAttribute('content', resolved === 'light' ? '#f1f5f9' : '#080c14');
     }
 
     function loadState() {
@@ -2938,7 +2939,7 @@
                 <span class="price-main">${r.price} SEK</span>
                 <span class="price-hours">🕒 ${r.hours}</span>
               </div>
-              <span class="card-cta">Menu & Map →</span>
+              <button type="button" class="card-cta" data-open-id="${r.id}">Menu & Map →</button>
             </div>
           </article>
         `;
@@ -2953,6 +2954,13 @@
             e.preventDefault();
             openDetailModal(card.getAttribute('data-id'));
           }
+        });
+      });
+
+      grid.querySelectorAll('.card-cta').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          openDetailModal(btn.getAttribute('data-open-id'));
         });
       });
 
@@ -3073,12 +3081,6 @@
       document.getElementById('detailModal').classList.remove('open');
       document.documentElement.style.overflowY = 'auto';
       document.body.style.overflowY = '';
-    }
-
-    function closeDetailModal() {
-      activeModalRestaurantId = null;
-      document.getElementById('detailModal').classList.remove('open');
-      document.getElementById('appScroller').style.overflowY = 'auto';
     }
 
     function copyTextFallback(text) {
