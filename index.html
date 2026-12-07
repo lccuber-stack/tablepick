@@ -6,8 +6,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="EskilBite" />
+  <meta name="application-name" content="EskilBite" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta id="metaThemeColor" name="theme-color" content="#080c14" />
-  <title>EskilBite — Eskilstuna Lunch Picker</title>
+  <title>EskilBite</title>
   <style>
     :root {
       --bg-main: #080c14;
@@ -267,6 +269,31 @@
       height: 34px;
       padding: 0;
       font-size: 15px;
+    }
+
+    .btn-install {
+      background: var(--accent-soft-bg);
+      border-color: var(--accent-soft-border);
+      color: var(--accent-soft-text);
+      padding: 0;
+      width: 34px;
+      height: 34px;
+    }
+    .btn-install .install-label {
+      display: none;
+    }
+    @media (min-width: 520px) {
+      .btn-install {
+        width: auto;
+        height: auto;
+        padding: 7px 11px;
+      }
+      .btn-install .install-label {
+        display: inline;
+      }
+    }
+    .btn-install.hidden {
+      display: none;
     }
 
     .btn-saved-header {
@@ -1139,6 +1166,38 @@
       font-weight: 800;
     }
 
+    .install-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .install-step {
+      background: var(--bg-subtle-box);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-menu);
+      line-height: 1.45;
+    }
+    .install-step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 11px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
     /* Toast Notification */
     .toast {
       position: fixed;
@@ -1189,6 +1248,14 @@
           </div>
         </div>
         <div class="header-actions">
+          <button id="installAppBtn" type="button" class="btn-pill btn-install" aria-label="Install EskilBite as standalone app" title="Install EskilBite app">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span class="install-label">Install</span>
+          </button>
           <button id="themeToggleBtn" type="button" class="btn-pill btn-theme" aria-label="Toggle Dark or Light Mode" title="Switch theme">
             <span id="themeIcon">☀️</span>
           </button>
@@ -1197,7 +1264,7 @@
             <span>Saved (<span id="headerSavedCount">0</span>)</span>
           </button>
           <button id="checkUpdateBtn" type="button" class="btn-pill btn-version" title="Check for updates">
-            <span id="versionLabel">v2.1.7</span>
+            <span id="versionLabel">v2.2.0</span>
           </button>
         </div>
       </div>
@@ -1339,6 +1406,39 @@
     </div>
   </div>
 
+  <!-- Standalone App Install Modal -->
+  <div id="installModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-sheet" style="max-width:460px;">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="brand-icon" aria-hidden="true" style="width:40px;height:40px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#080c14" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 15h16" />
+              <path d="M5 15a7 7 0 0 1 14 0" />
+              <path d="M12 5v3" />
+              <circle cx="12" cy="4.2" r="1" fill="#080c14" stroke="none" />
+              <path d="M3 18.5h18" />
+            </svg>
+          </div>
+          <div>
+            <h3 id="installModalTitle" class="rest-name" style="font-size:18px;">Install EskilBite</h3>
+            <p class="rest-area" style="margin-top:2px;">Standalone app for Dock, Taskbar & Home Screen</p>
+          </div>
+        </div>
+        <button id="closeInstallModalBtn" type="button" class="close-modal-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <button id="nativeInstallNowBtn" type="button" class="btn-dice" style="display:none;width:100%;">
+          <span>Install EskilBite Now</span>
+        </button>
+        <div id="installStepsContainer" class="install-steps"></div>
+        <div style="font-size:11px;color:var(--text-secondary);text-align:center;line-height:1.4;">
+          Saves with the custom golden cloche icon and the clean name <strong>EskilBite</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Banner -->
   <div id="toastBanner" class="toast" role="status" aria-live="polite"></div>
 
@@ -1346,7 +1446,7 @@
     // ==========================================
     // 1. VERSION & SCHEMA CONFIGURATION
     // ==========================================
-    const APP_VERSION = 'v2.1.7';
+    const APP_VERSION = 'v2.2.0';
     const STORAGE_KEY = 'eskilbite_state_v6';
     const SCHEMA_VERSION = 6;
 
@@ -2529,7 +2629,28 @@
     };
 
     let activeModalRestaurantId = null;
+    let isInstallModalOpen = false;
+    let deferredInstallPrompt = null;
     let toastTimer = null;
+
+    function isStandaloneApp() {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+    }
+
+    function updateInstallUI() {
+      const btn = document.getElementById('installAppBtn');
+      const nativeBtn = document.getElementById('nativeInstallNowBtn');
+      if (!btn) return;
+      if (isStandaloneApp()) {
+        btn.classList.add('hidden');
+        return;
+      }
+      btn.classList.remove('hidden');
+      if (nativeBtn) {
+        nativeBtn.style.display = deferredInstallPrompt ? 'inline-flex' : 'none';
+      }
+    }
 
     function applyTheme(theme) {
       const resolved = theme === 'light' ? 'light' : 'dark';
@@ -2580,97 +2701,127 @@
     // ==========================================
     // 4. PWA ICON & MANIFEST GENERATOR
     // ==========================================
+    function renderAppIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return '';
+
+      const scale = size / 512;
+      ctx.scale(scale, scale);
+
+      // Deep midnight slate base with warm golden-amber glow
+      const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
+      bgGrad.addColorStop(0, '#131b2e');
+      bgGrad.addColorStop(1, '#080c14');
+      ctx.fillStyle = bgGrad;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(0, 0, 512, 512, 112);
+      } else {
+        ctx.rect(0, 0, 512, 512);
+      }
+      ctx.fill();
+
+      // Subtle warm outer ring
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(14, 14, 484, 484, 100);
+      } else {
+        ctx.rect(14, 14, 484, 484);
+      }
+      ctx.stroke();
+
+      // Golden gradient badge circle
+      const badgeGrad = ctx.createLinearGradient(110, 90, 402, 410);
+      badgeGrad.addColorStop(0, '#fde68a');
+      badgeGrad.addColorStop(0.45, '#f59e0b');
+      badgeGrad.addColorStop(1, '#d97706');
+      ctx.fillStyle = badgeGrad;
+      ctx.beginPath();
+      ctx.arc(256, 256, 168, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Minimalist cloche dome & serving tray
+      ctx.strokeStyle = '#080c14';
+      ctx.fillStyle = '#080c14';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 22;
+
+      // Cloche handle
+      ctx.beginPath();
+      ctx.arc(256, 164, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cloche dome
+      ctx.beginPath();
+      ctx.arc(256, 272, 104, Math.PI, 0, false);
+      ctx.stroke();
+
+      // Cloche rim & base platter
+      ctx.beginPath();
+      ctx.moveTo(138, 272);
+      ctx.lineTo(374, 272);
+      ctx.stroke();
+
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.moveTo(164, 314);
+      ctx.lineTo(348, 314);
+      ctx.stroke();
+
+      return canvas.toDataURL('image/png');
+    }
+
     function injectAppIconAndManifest() {
       try {
-        const size = 512;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        // Deep midnight slate base with warm golden-amber glow
-        const bgGrad = ctx.createLinearGradient(0, 0, size, size);
-        bgGrad.addColorStop(0, '#131b2e');
-        bgGrad.addColorStop(1, '#080c14');
-        ctx.fillStyle = bgGrad;
-        ctx.beginPath();
-        ctx.roundRect(0, 0, size, size, 112);
-        ctx.fill();
-
-        // Subtle warm outer ring
-        ctx.strokeStyle = 'rgba(245, 158, 11, 0.35)';
-        ctx.lineWidth = 10;
-        ctx.beginPath();
-        ctx.roundRect(14, 14, size - 28, size - 28, 100);
-        ctx.stroke();
-
-        // Golden gradient badge circle
-        const badgeGrad = ctx.createLinearGradient(110, 90, 402, 410);
-        badgeGrad.addColorStop(0, '#fde68a');
-        badgeGrad.addColorStop(0.45, '#f59e0b');
-        badgeGrad.addColorStop(1, '#d97706');
-        ctx.fillStyle = badgeGrad;
-        ctx.beginPath();
-        ctx.arc(256, 256, 168, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Minimalist silver cloche dome & serving tray
-        ctx.strokeStyle = '#080c14';
-        ctx.fillStyle = '#080c14';
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = 22;
-
-        // Cloche handle
-        ctx.beginPath();
-        ctx.arc(256, 164, 15, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Cloche dome
-        ctx.beginPath();
-        ctx.arc(256, 272, 104, Math.PI, 0, false);
-        ctx.stroke();
-
-        // Cloche rim & base platter
-        ctx.beginPath();
-        ctx.moveTo(138, 272);
-        ctx.lineTo(374, 272);
-        ctx.stroke();
-
-        ctx.lineWidth = 18;
-        ctx.beginPath();
-        ctx.moveTo(164, 314);
-        ctx.lineTo(348, 314);
-        ctx.stroke();
-
-        const iconUrl = canvas.toDataURL('image/png');
+        const icon192 = renderAppIconDataUrl(192);
+        const icon512 = renderAppIconDataUrl(512);
+        if (!icon512) return;
 
         let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
         if (!appleIcon) {
           appleIcon = document.createElement('link');
           appleIcon.rel = 'apple-touch-icon';
+          appleIcon.sizes = '512x512';
           document.head.appendChild(appleIcon);
         }
-        appleIcon.href = iconUrl;
+        appleIcon.href = icon512;
 
         let favIcon = document.querySelector('link[rel="icon"]');
         if (!favIcon) {
           favIcon = document.createElement('link');
           favIcon.rel = 'icon';
+          favIcon.type = 'image/png';
           document.head.appendChild(favIcon);
         }
-        favIcon.href = iconUrl;
+        favIcon.href = icon192 || icon512;
+
+        const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        const cleanUrl = window.location.href.split('#')[0];
+        const baseScope = cleanUrl.substring(0, cleanUrl.lastIndexOf('/') + 1);
 
         const manifest = {
-          name: 'EskilBite — Eskilstuna Lunch Picker',
+          id: isHttp ? cleanUrl : './',
+          name: 'EskilBite',
           short_name: 'EskilBite',
-          start_url: '.',
+          description: 'Eskilstuna 4.0★+ Lunch Picker',
+          start_url: isHttp ? cleanUrl : './',
+          scope: isHttp ? baseScope : './',
           display: 'standalone',
+          orientation: 'any',
           background_color: '#080c14',
           theme_color: '#080c14',
-          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }]
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
         };
+
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
         const manifestUrl = URL.createObjectURL(blob);
         let manifestLink = document.querySelector('link[rel="manifest"]');
@@ -3069,6 +3220,12 @@
     // ==========================================
     // 7. MODAL & CLIPBOARD HELPERS
     // ==========================================
+    function syncBodyScrollLock() {
+      const locked = Boolean(activeModalRestaurantId || isInstallModalOpen);
+      document.documentElement.style.overflowY = locked ? 'hidden' : 'auto';
+      document.body.style.overflowY = locked ? 'hidden' : '';
+    }
+
     function updateModalFavButton(id) {
       const btn = document.getElementById('modalFavBtn');
       const isSaved = state.savedIds.includes(id);
@@ -3112,8 +3269,90 @@
 
       const modal = document.getElementById('detailModal');
       modal.classList.add('open');
-      document.documentElement.style.overflowY = 'hidden';
-      document.body.style.overflowY = 'hidden';
+      syncBodyScrollLock();
+    }
+
+    function closeDetailModal() {
+      activeModalRestaurantId = null;
+      document.getElementById('detailModal').classList.remove('open');
+      syncBodyScrollLock();
+    }
+
+    function openInstallModal() {
+      isInstallModalOpen = true;
+      const stepsEl = document.getElementById('installStepsContainer');
+      const nativeBtn = document.getElementById('nativeInstallNowBtn');
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const isAndroid = /Android/i.test(ua);
+
+      if (nativeBtn) {
+        nativeBtn.style.display = deferredInstallPrompt ? 'inline-flex' : 'none';
+      }
+
+      if (isIOS) {
+        stepsEl.innerHTML = `
+          <div class="install-step">
+            <span class="install-step-num">1</span>
+            <span>Tap the <strong>Share</strong> button (square with up arrow) in Safari's toolbar.</span>
+          </div>
+          <div class="install-step">
+            <span class="install-step-num">2</span>
+            <span>Scroll down and tap <strong>Add to Home Screen</strong>, then confirm <strong>EskilBite</strong>.</span>
+          </div>
+        `;
+      } else if (isAndroid) {
+        stepsEl.innerHTML = `
+          <div class="install-step">
+            <span class="install-step-num">1</span>
+            <span>Tap the <strong>⋮</strong> menu in the top-right corner of Google Chrome.</span>
+          </div>
+          <div class="install-step">
+            <span class="install-step-num">2</span>
+            <span>Tap <strong>Add to Home screen</strong> → <strong>Install</strong> to save <strong>EskilBite</strong> as a standalone app.</span>
+          </div>
+        `;
+      } else {
+        stepsEl.innerHTML = `
+          <div class="install-step">
+            <span class="install-step-num">1</span>
+            <span>In Google Chrome, click the <strong>Install icon</strong> in the address bar, or open the <strong>⋮</strong> menu (top-right).</span>
+          </div>
+          <div class="install-step">
+            <span class="install-step-num">2</span>
+            <span>Choose <strong>Cast, save, and share</strong> → <strong>Install page as app…</strong> and click <strong>Install</strong> to add <strong>EskilBite</strong> to your Dock or Taskbar.</span>
+          </div>
+        `;
+      }
+
+      document.getElementById('installModal').classList.add('open');
+      syncBodyScrollLock();
+    }
+
+    function closeInstallModal() {
+      isInstallModalOpen = false;
+      document.getElementById('installModal').classList.remove('open');
+      syncBodyScrollLock();
+    }
+
+    async function triggerInstallFlow() {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            showToast('✓ Installing EskilBite...');
+            closeInstallModal();
+          }
+          deferredInstallPrompt = null;
+          updateInstallUI();
+          return;
+        } catch (err) {
+          deferredInstallPrompt = null;
+          updateInstallUI();
+        }
+      }
+      openInstallModal();
     }
 
     function closeDetailModal() {
@@ -3219,6 +3458,27 @@
       // Version check button
       document.getElementById('checkUpdateBtn').addEventListener('click', () => checkForAppUpdate(true));
 
+      // Standalone PWA Install button & Chrome events
+      document.getElementById('installAppBtn').addEventListener('click', triggerInstallFlow);
+      document.getElementById('nativeInstallNowBtn').addEventListener('click', triggerInstallFlow);
+      document.getElementById('closeInstallModalBtn').addEventListener('click', closeInstallModal);
+      document.getElementById('installModal').addEventListener('click', e => {
+        if (e.target.id === 'installModal') closeInstallModal();
+      });
+
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        updateInstallUI();
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        closeInstallModal();
+        updateInstallUI();
+        showToast('✓ EskilBite installed as standalone app!');
+      });
+      updateInstallUI();
+
       // Dice buttons
       document.getElementById('rollDiceBtn').addEventListener('click', rollThreeRandomPicks);
       document.getElementById('tabDiceBtn').addEventListener('click', () => {
@@ -3300,8 +3560,9 @@
         if (r) copyTextFallback(`${r.name}, ${r.address}`);
       });
       document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && activeModalRestaurantId) {
-          closeDetailModal();
+        if (e.key === 'Escape') {
+          if (activeModalRestaurantId) closeDetailModal();
+          if (isInstallModalOpen) closeInstallModal();
         }
       });
 
