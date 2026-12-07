@@ -6,24 +6,55 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EskilBite" />
-  <meta name="theme-color" content="#080c14" />
+  <meta id="metaThemeColor" name="theme-color" content="#080c14" />
   <title>EskilBite — Eskilstuna Lunch Picker</title>
   <style>
     :root {
       --bg-main: #080c14;
+      --bg-header: #080c14;
       --bg-card: #101622;
       --bg-card-hover: #151d2e;
       --bg-elevated: #1b2436;
-      --border-subtle: rgba(148, 163, 184, 0.13);
-      --border-strong: rgba(245, 158, 11, 0.42);
+      --bg-subtle-box: rgba(9, 13, 22, 0.55);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(245, 158, 11, 0.48);
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
+      --text-menu: #e2e8f0;
       --accent: #f59e0b;
       --accent-hover: #fbbf24;
       --accent-text: #080c14;
+      --accent-soft-bg: rgba(245, 158, 11, 0.16);
+      --accent-soft-border: rgba(245, 158, 11, 0.42);
+      --accent-soft-text: #fde68a;
+      --badge-cat-bg: rgba(148, 163, 184, 0.14);
+      --badge-cat-text: #cbd5e1;
+      --badge-value-bg: rgba(16, 185, 129, 0.16);
+      --badge-value-text: #6ee7b7;
+      --badge-open-bg: rgba(56, 189, 248, 0.15);
+      --badge-open-text: #7dd3fc;
+      --badge-wait-fast-bg: rgba(16, 185, 129, 0.15);
+      --badge-wait-fast-text: #6ee7b7;
+      --badge-wait-med-bg: rgba(245, 158, 11, 0.15);
+      --badge-wait-med-text: #fcd34d;
+      --badge-wait-slow-bg: rgba(249, 115, 22, 0.16);
+      --badge-wait-slow-text: #fdba74;
+      --qchip-active-bg: rgba(16, 185, 129, 0.18);
+      --qchip-active-border: rgba(16, 185, 129, 0.52);
+      --qchip-active-text: #a7f3d0;
+      --saved-soft-bg: rgba(244, 63, 94, 0.16);
+      --saved-soft-border: rgba(244, 63, 94, 0.42);
+      --saved-soft-text: #fda4af;
       --emerald: #10b981;
       --rose: #f43f5e;
+      --hero-bg: radial-gradient(120% 140% at 0% 0%, rgba(245, 158, 11, 0.11) 0%, rgba(16, 22, 34, 0.98) 55%, rgba(11, 16, 26, 0.99) 100%);
+      --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
+      --modal-bg: #0f172a;
+      --toast-bg: #1e293b;
+      --toast-text: #f8fafc;
+      --backtop-bg: rgba(15, 23, 42, 0.94);
+      --backtop-text: #fde68a;
       --radius-lg: 20px;
       --radius-md: 12px;
       --radius-pill: 999px;
@@ -31,6 +62,52 @@
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg-main: #f1f5f9;
+      --bg-header: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-elevated: #e2e8f0;
+      --bg-subtle-box: #f8fafc;
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(180, 83, 9, 0.45);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-menu: #1e293b;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-text: #ffffff;
+      --accent-soft-bg: #fef3c7;
+      --accent-soft-border: #d97706;
+      --accent-soft-text: #78350f;
+      --badge-cat-bg: #f1f5f9;
+      --badge-cat-text: #334155;
+      --badge-value-bg: #d1fae5;
+      --badge-value-text: #065f46;
+      --badge-open-bg: #e0f2fe;
+      --badge-open-text: #0369a1;
+      --badge-wait-fast-bg: #dcfce7;
+      --badge-wait-fast-text: #166534;
+      --badge-wait-med-bg: #fef3c7;
+      --badge-wait-med-text: #92400e;
+      --badge-wait-slow-bg: #ffedd5;
+      --badge-wait-slow-text: #9a3412;
+      --qchip-active-bg: #d1fae5;
+      --qchip-active-border: #059669;
+      --qchip-active-text: #065f46;
+      --saved-soft-bg: #ffe4e6;
+      --saved-soft-border: #fb7185;
+      --saved-soft-text: #be123c;
+      --hero-bg: linear-gradient(135deg, #fffbeb 0%, #ffffff 58%, #f8fafc 100%);
+      --card-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+      --modal-bg: #ffffff;
+      --toast-bg: #0f172a;
+      --toast-text: #ffffff;
+      --backtop-bg: #ffffff;
+      --backtop-text: #92400e;
     }
 
     * {
@@ -66,31 +143,31 @@
     }
 
     #appScroller {
+      position: fixed;
+      inset: 0;
       width: 100%;
-      height: 100dvh;
-      min-height: 100dvh;
+      height: 100%;
+      background-color: var(--bg-main);
       overflow-y: auto;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain;
-      padding-bottom: calc(20px + var(--safe-bottom));
+      padding-bottom: calc(24px + var(--safe-bottom));
     }
 
-    /* Crisp Solid Sticky Header (Avoids iOS Safari GPU backdrop-blur fuzziness) */
+    /* Crisp Solid Sticky Header (No transform/blur layer to keep Retina text razor-sharp on iOS) */
     .app-header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background-color: #080c14;
+      background-color: var(--bg-header);
       border-bottom: 1px solid var(--border-subtle);
       padding: calc(8px + var(--safe-top)) calc(14px + var(--safe-right)) 9px calc(14px + var(--safe-left));
-      transform: translateZ(0);
-      -webkit-transform: translateZ(0);
-      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
     }
     .app-header.scrolled {
-      border-bottom-color: rgba(148, 163, 184, 0.22);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+      border-bottom-color: rgba(148, 163, 184, 0.24);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
     }
 
     .header-inner {
@@ -147,8 +224,84 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
+    }
+
+    .btn-pill {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .btn-pill:active {
+      transform: scale(0.96);
+    }
+
+    .btn-theme {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      font-size: 15px;
+    }
+
+    .btn-saved-header {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.38);
+      color: #fda4af;
+    }
+    [data-theme="light"] .btn-saved-header {
+      background: rgba(244, 63, 94, 0.1);
+      color: #e11d48;
+    }
+    .btn-saved-header.active {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #ffffff;
+    }
+
+    .btn-version {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding: 7px 9px;
+    }
+
+    /* Main Content Container */
+    .main-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 10px calc(12px + var(--safe-right)) 16px calc(12px + var(--safe-left));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Hero / Dice Banner */
+    .hero-card {
+      background: var(--hero-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--card-shadow);
     }
 
     .btn-pill {
@@ -175,9 +328,9 @@
     }
 
     .btn-saved-header {
-      background: rgba(244, 63, 94, 0.14);
-      border-color: rgba(244, 63, 94, 0.38);
-      color: #ffe4e6;
+      background: var(--saved-soft-bg);
+      border-color: var(--saved-soft-border);
+      color: var(--saved-soft-text);
     }
     .btn-saved-header.active {
       background: var(--rose);
@@ -189,7 +342,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
       color: var(--text-secondary);
-      padding: 7px 10px;
+      padding: 7px 9px;
     }
 
     /* Main Content Container */
@@ -204,16 +357,16 @@
 
     /* Hero / Dice Banner */
     .hero-card {
-      background: radial-gradient(120% 140% at 0% 0%, rgba(245, 158, 11, 0.08) 0%, rgba(16, 22, 34, 0.96) 55%, rgba(11, 16, 26, 0.98) 100%);
+      background: var(--hero-bg);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
-      padding: 12px 14px;
+      padding: 13px 15px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      box-shadow: var(--card-shadow);
     }
 
     .hero-info {
@@ -230,7 +383,7 @@
       gap: 6px;
       font-size: 11px;
       font-weight: 700;
-      color: #fbbf24;
+      color: var(--accent);
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -483,9 +636,9 @@
       transform: scale(0.97);
     }
     .cuisine-chip.active {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: var(--accent);
-      color: #fde68a;
+      background: var(--accent-soft-bg);
+      border-color: var(--accent-soft-border);
+      color: var(--accent-soft-text);
       font-weight: 700;
     }
     .chip-left {
@@ -539,13 +692,14 @@
       -webkit-user-select: none;
     }
     .q-chip.active {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(16, 185, 129, 0.5);
-      color: #a7f3d0;
+      background: var(--qchip-active-bg);
+      border-color: var(--qchip-active-border);
+      color: var(--qchip-active-text);
     }
     .q-chip.reset-chip {
-      color: #fca5a5;
-      border-color: rgba(244, 63, 94, 0.3);
+      color: var(--saved-soft-text);
+      border-color: var(--saved-soft-border);
+      background: var(--saved-soft-bg);
     }
 
     /* Results Status Bar */
@@ -595,8 +749,224 @@
       justify-content: space-between;
       gap: 12px;
       cursor: pointer;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+      box-shadow: var(--card-shadow);
       transition: transform 0.16s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .rest-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .rest-card:active {
+      transform: scale(0.985);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title-wrap {
+      min-width: 0;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+
+    .badge-cat {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+    }
+
+    .badge-value {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #10b981;
+    }
+
+    .badge-open {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(14, 165, 233, 0.15);
+      color: #0284c7;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    [data-theme="dark"] .badge-open,
+    :root:not([data-theme="light"]) .badge-open {
+      color: #7dd3fc;
+    }
+    .badge-open::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .rest-name {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .rest-area {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .card-right-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .rating-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.36);
+      color: #d97706;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+    :root:not([data-theme="light"]) .rating-pill {
+      color: #fcd34d;
+    }
+    .rating-reviews {
+      font-weight: 600;
+      font-size: 10px;
+      opacity: 0.85;
+    }
+
+    .fav-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    .fav-btn.saved {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.5);
+      color: #fb7185;
+    }
+    .fav-btn:active {
+      transform: scale(0.9);
+    }
+
+    .menu-preview {
+      background: var(--bg-subtle-box);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .menu-preview-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .menu-preview-items {
+      margin: 0;
+      padding-left: 15px;
+      font-size: 12px;
+      color: var(--text-menu);
+      line-height: 1.4;
+    }
+    .menu-preview-items li {
+      margin-bottom: 2px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .price-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .price-main {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+    .price-hours {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-cta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 6px 10px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+    .rest-card:hover .card-cta {
+      background: rgba(245, 158, 11, 0.2);
     }
     .rest-card:hover {
       background: var(--bg-card-hover);
@@ -632,8 +1002,8 @@
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
-      background: rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
+      background: var(--badge-cat-bg);
+      color: var(--badge-cat-text);
     }
 
     .badge-value {
@@ -641,8 +1011,8 @@
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
+      background: var(--badge-value-bg);
+      color: var(--badge-value-text);
     }
 
     .badge-open {
@@ -650,8 +1020,8 @@
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 6px;
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
+      background: var(--badge-open-bg);
+      color: var(--badge-open-text);
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -661,7 +1031,29 @@
       width: 5px;
       height: 5px;
       border-radius: 50%;
-      background: #38bdf8;
+      background: currentColor;
+    }
+
+    .badge-wait {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .badge-wait.fast {
+      background: var(--badge-wait-fast-bg);
+      color: var(--badge-wait-fast-text);
+    }
+    .badge-wait.med {
+      background: var(--badge-wait-med-bg);
+      color: var(--badge-wait-med-text);
+    }
+    .badge-wait.slow {
+      background: var(--badge-wait-slow-bg);
+      color: var(--badge-wait-slow-text);
     }
 
     .rest-name {
@@ -690,25 +1082,25 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      background: rgba(245, 158, 11, 0.15);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fcd34d;
+      background: var(--accent-soft-bg);
+      border: 1px solid var(--accent-soft-border);
+      color: var(--accent-soft-text);
       font-size: 12px;
       font-weight: 800;
-      padding: 4px 8px;
+      padding: 4px 9px;
       border-radius: 9px;
+      white-space: nowrap;
     }
     .rating-reviews {
-      font-weight: 500;
+      font-weight: 600;
       font-size: 10px;
-      color: #fde68a;
       opacity: 0.85;
     }
 
     .fav-btn {
       appearance: none;
       border: 1px solid var(--border-subtle);
-      background: rgba(15, 23, 42, 0.8);
+      background: var(--bg-elevated);
       color: var(--text-secondary);
       width: 32px;
       height: 32px;
@@ -721,17 +1113,17 @@
       transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
     }
     .fav-btn.saved {
-      background: rgba(244, 63, 94, 0.2);
-      border-color: rgba(244, 63, 94, 0.5);
-      color: #fb7185;
+      background: var(--saved-soft-bg);
+      border-color: var(--saved-soft-border);
+      color: var(--rose);
     }
     .fav-btn:active {
       transform: scale(0.9);
     }
 
     .menu-preview {
-      background: rgba(9, 13, 22, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.1);
+      background: var(--bg-subtle-box);
+      border: 1px solid var(--border-subtle);
       border-radius: 12px;
       padding: 9px 10px;
       display: flex;
@@ -741,7 +1133,7 @@
 
     .menu-preview-label {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--accent);
@@ -751,7 +1143,7 @@
       margin: 0;
       padding-left: 15px;
       font-size: 12px;
-      color: #e2e8f0;
+      color: var(--text-menu);
       line-height: 1.4;
     }
     .menu-preview-items li {
@@ -764,7 +1156,7 @@
       justify-content: space-between;
       gap: 10px;
       padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      border-top: 1px solid var(--border-subtle);
     }
 
     .price-box {
@@ -777,7 +1169,7 @@
       font-size: 17px;
       font-weight: 900;
       letter-spacing: -0.01em;
-      color: #ffffff;
+      color: var(--text-primary);
     }
     .price-hours {
       font-size: 11px;
@@ -794,42 +1186,19 @@
     .card-cta {
       font-size: 12px;
       font-weight: 700;
-      color: var(--accent);
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.22);
+      color: var(--accent-soft-text);
+      background: var(--accent-soft-bg);
+      border: 1px solid var(--accent-soft-border);
       padding: 6px 10px;
       border-radius: 10px;
       display: inline-flex;
       align-items: center;
       gap: 4px;
       flex-shrink: 0;
-      transition: background-color 0.15s ease;
+      transition: filter 0.15s ease;
     }
     .rest-card:hover .card-cta {
-      background: rgba(245, 158, 11, 0.18);
-    }
-
-    .price-box {
-      display: flex;
-      flex-direction: column;
-    }
-    .price-main {
-      font-size: 16px;
-      font-weight: 900;
-      color: #ffffff;
-    }
-    .price-note {
-      font-size: 10px;
-      color: var(--text-secondary);
-    }
-
-    .card-cta {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      filter: brightness(1.06);
     }
 
     /* Empty State */
@@ -864,16 +1233,16 @@
       bottom: calc(18px + var(--safe-bottom));
       z-index: 25;
       appearance: none;
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--accent-soft-border);
+      background: var(--backtop-bg);
       backdrop-filter: blur(10px);
-      color: #fde68a;
+      color: var(--backtop-text);
       font-family: inherit;
       font-size: 12px;
       font-weight: 700;
       padding: 9px 14px;
       border-radius: var(--radius-pill);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
       cursor: pointer;
       opacity: 0;
       pointer-events: none;
@@ -886,24 +1255,18 @@
       transform: translateY(0);
     }
 
-    /* Detail Modal */
+    /* Centered Detail Modal on All Devices */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: none;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      padding: 0;
-    }
-    @media (min-width: 640px) {
-      .modal-backdrop {
-        align-items: center;
-        padding: 20px;
-      }
+      padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left));
     }
     .modal-backdrop.open {
       display: flex;
@@ -911,25 +1274,20 @@
 
     .modal-sheet {
       width: 100%;
-      max-width: 580px;
-      max-height: 88dvh;
-      background: #0f172a;
+      max-width: 540px;
+      max-height: 84dvh;
+      background: var(--modal-bg);
       border: 1px solid var(--border-subtle);
-      border-radius: 22px 22px 0 0;
+      border-radius: 22px;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-      animation: sheetUp 0.2s ease-out;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: modalPop 0.18s ease-out;
     }
-    @media (min-width: 640px) {
-      .modal-sheet {
-        border-radius: 22px;
-      }
-    }
-    @keyframes sheetUp {
-      from { transform: translateY(24px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+    @keyframes modalPop {
+      from { transform: scale(0.95) translateY(10px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
     }
 
     .modal-header {
@@ -942,7 +1300,7 @@
     }
 
     .modal-body {
-      padding: 16px 18px calc(22px + var(--safe-bottom));
+      padding: 16px 18px 20px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -967,11 +1325,23 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      gap: 12px;
+      background: var(--accent-soft-bg);
+      border: 1px solid var(--accent-soft-border);
       border-radius: 14px;
       padding: 12px 14px;
+    }
+
+    .modal-wait-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-subtle-box);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
     }
 
     .modal-menu-list {
@@ -983,12 +1353,12 @@
       gap: 8px;
     }
     .modal-menu-list li {
-      background: var(--bg-card);
+      background: var(--bg-subtle-box);
       border: 1px solid var(--border-subtle);
       border-radius: 11px;
       padding: 10px 12px;
       font-size: 13px;
-      color: #f1f5f9;
+      color: var(--text-menu);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -1028,14 +1398,14 @@
       bottom: calc(22px + var(--safe-bottom));
       transform: translateX(-50%) translateY(20px);
       z-index: 60;
-      background: #1e293b;
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      color: #f8fafc;
+      background: var(--toast-bg);
+      border: 1px solid var(--accent-soft-border);
+      color: var(--toast-text);
       font-size: 12px;
       font-weight: 700;
       padding: 10px 16px;
       border-radius: var(--radius-pill);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
@@ -1071,12 +1441,15 @@
           </div>
         </div>
         <div class="header-actions">
+          <button id="themeToggleBtn" type="button" class="btn-pill btn-theme" aria-label="Toggle Dark or Light Mode" title="Switch theme">
+            <span id="themeIcon">☀️</span>
+          </button>
           <button id="headerSavedBtn" type="button" class="btn-pill btn-saved-header" aria-label="View Saved Restaurants">
             <span>♥</span>
             <span>Saved (<span id="headerSavedCount">0</span>)</span>
           </button>
           <button id="checkUpdateBtn" type="button" class="btn-pill btn-version" title="Check for updates">
-            <span id="versionLabel">v1.9.1</span>
+            <span id="versionLabel">v2.1.0</span>
           </button>
         </div>
       </div>
@@ -1127,6 +1500,7 @@
           </div>
           <select id="sortSelect" class="sort-select" aria-label="Sort restaurants">
             <option value="recommended">Top Rated</option>
+            <option value="wait-asc">Wait: Shortest First</option>
             <option value="price-asc">Price: Low → High</option>
             <option value="price-desc">Price: High → Low</option>
             <option value="name-asc">Name: A → Z</option>
@@ -1146,6 +1520,7 @@
       <!-- Quick Filter Chips -->
       <section class="quick-filters">
         <button id="chipOpenNow" type="button" class="q-chip">🕒 Open Now</button>
+        <button id="chipFastWait" type="button" class="q-chip">⚡ Fast (&lt; 10 min)</button>
         <button id="chipUnder130" type="button" class="q-chip">💸 Under 130 SEK</button>
         <button id="chipTopRated" type="button" class="q-chip">⭐ 4.5★+ Only</button>
         <button id="chipResetAll" type="button" class="q-chip reset-chip" style="display:none;">✕ Reset Filters</button>
@@ -1180,19 +1555,27 @@
       </div>
       <div class="modal-body">
         <div class="modal-price-banner">
-          <div>
-            <div style="font-size:11px;font-weight:700;color:#fcd34d;text-transform:uppercase;">2026 Lunch Price</div>
-            <div id="modalPrice" style="font-size:22px;font-weight:900;color:#fff;">145 SEK</div>
-            <div id="modalIncluded" style="font-size:11px;color:#cbd5e1;margin-top:2px;">Includes salad buffet, bread & coffee</div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;">2026 Lunch Price</div>
+            <div id="modalPrice" style="font-size:22px;font-weight:900;color:var(--text-primary);">145 SEK</div>
+            <div id="modalIncluded" style="font-size:11px;color:var(--text-secondary);margin-top:2px;">Includes salad buffet, bread & coffee</div>
           </div>
-          <div style="text-align:right;">
-            <div id="modalRating" class="rating-pill" style="font-size:14px;">★ 4.6</div>
-            <div id="modalHours" style="font-size:11px;color:#94a3b8;margin-top:5px;">Mon–Fri 11:00–14:00</div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div id="modalRating" class="rating-pill" style="font-size:13px;">★ 4.6 (310)</div>
+            <div id="modalHours" style="font-size:11px;color:var(--text-secondary);margin-top:6px;white-space:nowrap;">Mon–Fri 11:00–14:00</div>
           </div>
         </div>
 
+        <div class="modal-wait-row">
+          <div>
+            <div style="font-weight:800;color:var(--text-primary);" id="modalWaitTitle">⏳ Est. Avg. Lunch Wait: ~8 min</div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;" id="modalWaitSub">Peak hours 11:45–12:45 • Live queue varies</div>
+          </div>
+          <span id="modalWaitBadge" class="badge-wait fast">Fast</span>
+        </div>
+
         <div>
-          <div style="font-size:12px;font-weight:800;color:#f8fafc;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.04em;">
+          <div style="font-size:12px;font-weight:800;color:var(--text-primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.04em;">
             Lunch Menu Highlights
           </div>
           <ul id="modalMenuList" class="modal-menu-list"></ul>
@@ -1215,9 +1598,9 @@
     // ==========================================
     // 1. VERSION & SCHEMA CONFIGURATION
     // ==========================================
-    const APP_VERSION = 'v1.9.1';
-    const STORAGE_KEY = 'eskilbite_state_v5';
-    const SCHEMA_VERSION = 5;
+    const APP_VERSION = 'v2.1.0';
+    const STORAGE_KEY = 'eskilbite_state_v6';
+    const SCHEMA_VERSION = 6;
 
     // ==========================================
     // 2. CURATED ESKILSTUNA 4.0★+ RESTAURANTS (2026)
@@ -1605,7 +1988,7 @@
         price: 135,
         priceNote: '135 kr • Charcoal skewers, stone-baked pizza & husman',
         hours: 'Mon–Fri 10:30–14:30',
-        address: 'Västeråsvägen 21, 632 23 Eskilstuna',
+        address: 'Gap Sundins väg 2, 633 46 Eskilstuna',
         website: 'https://efendys.se/',
         menu: [
           'Turkish & Lebanese charcoal skewers with warm liba bread & aioli',
@@ -2300,16 +2683,97 @@
     ];
 
     // ==========================================
+    // 2B. ESTIMATED AVG. LUNCH WAIT TIME ENGINE
+    // ==========================================
+    // Realistic peak-hour (11:45–12:45) dine-in / pickup wait estimates in minutes,
+    // calibrated by service model (buffet, express counter, pizzeria, sushi, charcoal grill, bistro).
+    const WAIT_OVERRIDES = {
+      'heat-eskilstuna': { min: 5, label: 'Buffet line' },
+      'bistro-bryggan': { min: 6, label: 'Buffet & counter' },
+      'pilkrog': { min: 14, label: 'Table service bistro' },
+      'jernberghska': { min: 13, label: 'Plated to order' },
+      'freddes-trattoria': { min: 6, label: 'Pizza & pasta buffet' },
+      'casa-nostra-kjula': { min: 7, label: 'Lunch buffet & counter' },
+      'burgeriet-kjula': { min: 12, label: 'Fresh smash burgers' },
+      'karzan-kolgrill': { min: 10, label: 'Charcoal grill & counter' },
+      'basmati-eskilstuna': { min: 11, label: 'Cooked to order' },
+      'eskilstuna-sushi-bar': { min: 9, label: 'Freshly rolled sushi' },
+      'boston-burgers': { min: 13, label: 'Fresh smash burgers' },
+      'ywon-bar-grill': { min: 12, label: 'Hotel bistro service' },
+      'timjan-eskilstuna': { min: 6, label: 'Fast husman counter' },
+      'aqua-vinetto': { min: 14, label: 'Table service Italian' },
+      'restaurang-p2': { min: 5, label: 'Self-serve husman' },
+      'brunnsta-vardshus': { min: 5, label: 'Lunch counter & buffet' },
+      'torshalla-gk-restaurang': { min: 5, label: 'Buffet line' },
+      'spicy-hot-eskilstuna': { min: 8, label: 'Fast wok to order' },
+      'yum-yum-eskilstuna': { min: 4, label: 'Asian lunch buffet' },
+      'kin-kitchen-torshalla': { min: 5, label: 'Asian lunch buffet' },
+      'efendys-eskilstuna': { min: 12, label: 'Charcoal grill & pizza' },
+      'hallby-pizzeria': { min: 9, label: 'Stone-oven pizza' },
+      'salih-kolgrill': { min: 14, label: 'Live charcoal skewers' },
+      'ming-palace': { min: 10, label: 'Classic wok kitchen' },
+      'mocca-deli': { min: 11, label: 'Bistro counter service' },
+      'ovest-trattoria': { min: 10, label: 'Pasta & poké to order' },
+      'buon-gusto': { min: 8, label: 'Fresh pasta counter' },
+      'tuna-mood': { min: 9, label: 'Pizza & husman counter' },
+      'smak-grill-house': { min: 11, label: 'Smash burgers & grill' },
+      'chopchop-eskilstuna': { min: 5, label: 'Asian express counter' },
+      'casa-nostra-tunafors': { min: 11, label: 'Pizza & pasta to order' },
+      'djurgardsgrillen': { min: 6, label: 'Express Swedish grill' },
+      'bistro-wasby': { min: 12, label: 'Countryside bistro' },
+      'hares-pizzeria': { min: 9, label: 'Local pizza oven' },
+      'lemon-garden': { min: 10, label: 'Crêpes & waffles to order' },
+      'gastis-eskilstuna': { min: 9, label: 'Husman counter' },
+      'laan-thong': { min: 11, label: 'Thai wok to order' },
+      'cheng-restaurang': { min: 8, label: 'Fast Asian lunch' },
+      'reiwa-sushi': { min: 10, label: 'Made-to-order sushi' },
+      'matsu-sushi': { min: 9, label: 'Sushi & bento counter' },
+      'fatoosh-eskilstuna': { min: 8, label: 'Meze buffet & grill' },
+      'almousli-kolgrill': { min: 7, label: 'Shawarma & grill counter' },
+      'kebab-house-eskilstuna': { min: 6, label: 'Fast kebab counter' },
+      'romario-grill-pizzeria': { min: 9, label: 'Pizza & grill to order' },
+      'cafe-tingsgarden': { min: 8, label: 'Café counter service' },
+      'cafe-selma': { min: 7, label: 'Café bowls & toast' },
+      'cafe-runt-hornet': { min: 7, label: 'Café pies & salads' },
+      'cafe-langtan': { min: 7, label: 'Bakery & café counter' },
+      'pappa-grappa-eskilstuna': { min: 15, label: 'Table service bistro' },
+      'bishops-arms-eskilstuna': { min: 14, label: 'Gastropub kitchen' },
+      'pinchos-eskilstuna': { min: 8, label: 'Husman lunch service' },
+      'india-garden-eskilstuna': { min: 11, label: 'Curry & tandoori kitchen' },
+      'grekiska-grill-bar': { min: 12, label: 'Open charcoal kitchen' },
+      'tuna-park-sushi': { min: 7, label: 'Fast sushi & poké' },
+      'wretmans-husman': { min: 5, label: 'Self-serve husman' },
+      'harrys-eskilstuna': { min: 12, label: 'Pub & burger kitchen' },
+      'nyfors-pizzeria-grill': { min: 8, label: 'Pizza & kebab counter' },
+      'soder-sushi-wok': { min: 9, label: 'Sushi & Thai wok' },
+      'munktell-bistro': { min: 6, label: 'Husman lunch counter' }
+    };
+
+    RESTAURANTS.forEach(r => {
+      const info = WAIT_OVERRIDES[r.id] || { min: 10, label: 'Standard lunch service' };
+      r.waitMin = info.min;
+      r.waitLabel = info.label;
+    });
+
+    function getWaitTier(mins) {
+      if (mins <= 8) return { cls: 'fast', text: 'Fast' };
+      if (mins <= 12) return { cls: 'med', text: 'Moderate' };
+      return { cls: 'slow', text: 'Made to order' };
+    }
+
+    // ==========================================
     // 3. STATE MANAGEMENT & SAFE PERSISTENCE
     // ==========================================
     let state = {
       schemaVersion: SCHEMA_VERSION,
       appVersion: APP_VERSION,
+      theme: 'dark', // 'dark' | 'light'
       mode: 'all', // 'all' | 'dice' | 'saved'
       category: 'all',
       search: '',
       sort: 'recommended',
       openNow: false,
+      fastWait: false,
       under130: false,
       topRatedOnly: false,
       savedIds: [],
@@ -2319,17 +2783,30 @@
     let activeModalRestaurantId = null;
     let toastTimer = null;
 
+    function applyTheme(theme) {
+      const resolved = theme === 'light' ? 'light' : 'dark';
+      state.theme = resolved;
+      document.documentElement.setAttribute('data-theme', resolved);
+      const iconEl = document.getElementById('themeIcon');
+      if (iconEl) iconEl.textContent = resolved === 'light' ? '🌙' : '☀️';
+      const metaTheme = document.getElementById('metaThemeColor');
+      if (metaTheme) metaTheme.setAttribute('content', resolved === 'light' ? '#ffffff' : '#080c14');
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
+          if (parsed.theme === 'light' || parsed.theme === 'dark') {
+            state.theme = parsed.theme;
+          }
           if (Array.isArray(parsed.savedIds)) {
             const validIds = new Set(RESTAURANTS.map(r => r.id));
             state.savedIds = parsed.savedIds.filter(id => validIds.has(id));
           }
-          if (['recommended', 'price-asc', 'price-desc', 'name-asc'].includes(parsed.sort)) {
+          if (['recommended', 'wait-asc', 'price-asc', 'price-desc', 'name-asc'].includes(parsed.sort)) {
             state.sort = parsed.sort;
           }
         }
@@ -2343,6 +2820,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           schemaVersion: SCHEMA_VERSION,
           appVersion: APP_VERSION,
+          theme: state.theme,
           savedIds: state.savedIds,
           sort: state.sort
         }));
@@ -2507,6 +2985,9 @@
         if (state.openNow && !isRestaurantOpenNow(r.hours)) {
           return false;
         }
+        if (state.fastWait && r.waitMin >= 10) {
+          return false;
+        }
         if (state.under130 && r.price >= 130) {
           return false;
         }
@@ -2520,6 +3001,7 @@
             r.address,
             r.hours,
             r.priceNote,
+            r.waitLabel,
             ...r.menu
           ].join(' ').toLowerCase();
           if (!haystack.includes(q)) return false;
@@ -2528,6 +3010,9 @@
       });
 
       list.sort((a, b) => {
+        if (state.sort === 'wait-asc') {
+          return a.waitMin - b.waitMin || b.rating - a.rating;
+        }
         if (state.sort === 'price-asc') {
           return a.price - b.price || b.rating - a.rating;
         }
@@ -2693,6 +3178,7 @@
         const isSaved = state.savedIds.includes(r.id);
         const isGreatValue = r.price <= 125;
         const openNow = isRestaurantOpenNow(r.hours);
+        const waitTier = getWaitTier(r.waitMin);
         return `
           <article class="rest-card" data-id="${r.id}" tabindex="0" role="button" aria-label="View ${r.name}">
             <div>
@@ -2700,6 +3186,7 @@
                 <div class="card-title-wrap">
                   <div class="card-badges">
                     <span class="badge-cat">${r.categoryLabel}</span>
+                    <span class="badge-wait ${waitTier.cls}" title="Estimated peak-hour lunch wait (${r.waitLabel})">⏳ ~${r.waitMin} min</span>
                     ${openNow ? '<span class="badge-open">Open Now</span>' : ''}
                     ${isGreatValue ? '<span class="badge-value">Great Value</span>' : ''}
                   </div>
@@ -2777,10 +3264,11 @@
 
       // Quick filter chips
       document.getElementById('chipOpenNow').classList.toggle('active', state.openNow);
+      document.getElementById('chipFastWait').classList.toggle('active', state.fastWait);
       document.getElementById('chipUnder130').classList.toggle('active', state.under130);
       document.getElementById('chipTopRated').classList.toggle('active', state.topRatedOnly);
 
-      const hasFilters = state.category !== 'all' || state.openNow || state.under130 || state.topRatedOnly || state.search.trim() !== '';
+      const hasFilters = state.category !== 'all' || state.openNow || state.fastWait || state.under130 || state.topRatedOnly || state.search.trim() !== '';
       document.getElementById('chipResetAll').style.display = hasFilters ? 'inline-flex' : 'none';
 
       const catObj = CATEGORIES.find(c => c.id === state.category);
@@ -2798,6 +3286,7 @@
       state.category = 'all';
       state.search = '';
       state.openNow = false;
+      state.fastWait = false;
       state.under130 = false;
       state.topRatedOnly = false;
       if (state.mode === 'dice') {
@@ -2815,28 +3304,35 @@
       const btn = document.getElementById('modalFavBtn');
       const isSaved = state.savedIds.includes(id);
       btn.textContent = isSaved ? '♥ Saved in Favorites' : '♡ Save to Favorites';
-      btn.style.borderColor = isSaved ? 'rgba(244, 63, 94, 0.55)' : '';
-      btn.style.color = isSaved ? '#fda4af' : '';
+      btn.style.borderColor = isSaved ? 'var(--saved-soft-border)' : '';
+      btn.style.color = isSaved ? 'var(--saved-soft-text)' : '';
     }
 
     function openDetailModal(id) {
       const r = RESTAURANTS.find(item => item.id === id);
       if (!r) return;
       activeModalRestaurantId = id;
+      const waitTier = getWaitTier(r.waitMin);
 
       document.getElementById('modalBadges').innerHTML = `
         <span class="badge-cat">${r.categoryLabel}</span>
+        <span class="badge-wait ${waitTier.cls}">⏳ ~${r.waitMin} min</span>
         ${r.price <= 125 ? '<span class="badge-value">Great Value</span>' : ''}
       `;
       document.getElementById('modalRestName').textContent = r.name;
       document.getElementById('modalRestAddress').textContent = `📍 ${r.address}`;
       document.getElementById('modalPrice').textContent = `${r.price} SEK`;
       document.getElementById('modalIncluded').textContent = r.priceNote;
-      document.getElementById('modalRating').textContent = `★ ${r.rating.toFixed(1)} (${r.reviews} Google reviews)`;
+      document.getElementById('modalRating').textContent = `★ ${r.rating.toFixed(1)} (${r.reviews})`;
       document.getElementById('modalHours').textContent = `🕒 ${r.hours}`;
+      document.getElementById('modalWaitTitle').textContent = `⏳ Est. Avg. Lunch Wait: ~${r.waitMin} min`;
+      document.getElementById('modalWaitSub').textContent = `${r.waitLabel} • Peak 11:45–12:45 (live queue varies)`;
+      const waitBadge = document.getElementById('modalWaitBadge');
+      waitBadge.className = `badge-wait ${waitTier.cls}`;
+      waitBadge.textContent = waitTier.text;
 
       document.getElementById('modalMenuList').innerHTML = r.menu
-        .map(item => `<li><span style="color:#f59e0b;font-weight:900;">•</span><span>${item}</span></li>`)
+        .map(item => `<li><span style="color:var(--accent);font-weight:900;">•</span><span>${item}</span></li>`)
         .join('');
 
       const mapsQuery = encodeURIComponent(`${r.name}, ${r.address}`);
@@ -2900,12 +3396,21 @@
     // ==========================================
     function initApp() {
       loadState();
+      applyTheme(state.theme);
       injectAppIconAndManifest();
 
       // Dynamic weekday badge
       const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       const todayName = days[new Date().getDay()];
       document.getElementById('todayBadge').textContent = `Today's Lunch • ${todayName}`;
+
+      // Theme toggle button
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(nextTheme);
+        saveState();
+        showToast(nextTheme === 'light' ? '☀️ Light mode enabled' : '🌙 Dark mode enabled');
+      });
 
       // Header Saved Quick-Jump
       document.getElementById('headerSavedBtn').addEventListener('click', () => {
@@ -2916,6 +3421,7 @@
           state.category = 'all';
           state.search = '';
           state.openNow = false;
+          state.fastWait = false;
           state.under130 = false;
           state.topRatedOnly = false;
           document.getElementById('searchInput').value = '';
@@ -2975,6 +3481,11 @@
       // Quick filter toggles
       document.getElementById('chipOpenNow').addEventListener('click', () => {
         state.openNow = !state.openNow;
+        if (state.mode === 'dice') state.mode = 'all';
+        renderAll();
+      });
+      document.getElementById('chipFastWait').addEventListener('click', () => {
+        state.fastWait = !state.fastWait;
         if (state.mode === 'dice') state.mode = 'all';
         renderAll();
       });
