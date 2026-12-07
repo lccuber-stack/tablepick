@@ -163,15 +163,15 @@
       min-height: 100dvh;
       min-height: 100lvh;
       background-color: var(--bg-main);
-      padding-top: calc(14px + var(--safe-top));
+      padding-top: calc(10px + var(--safe-top));
       padding-bottom: calc(28px + var(--safe-bottom));
     }
 
-    /* Seamless Top Bar (Zero Sticky/Fixed Layering -> Prevents iOS Top-Edge Blur) */
+    /* Seamless Top Bar */
     .top-nav {
       max-width: 1080px;
       margin: 0 auto;
-      padding: 4px calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
+      padding: 6px calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
     }
 
     .header-inner {
@@ -186,19 +186,21 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: linear-gradient(145deg, #fbbf24 0%, #f59e0b 52%, #d97706 100%);
-      color: #080c14;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fde68a 0%, #f59e0b 55%, #d97706 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      border: 1px solid rgba(254, 243, 199, 0.4);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
     }
 
     .brand-text {
@@ -207,16 +209,17 @@
 
     .brand-title {
       margin: 0;
-      font-size: 16px;
-      font-weight: 800;
+      font-size: 17px;
+      font-weight: 900;
       letter-spacing: -0.02em;
       color: var(--text-primary);
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     .brand-sub {
       margin: 1px 0 0;
       font-size: 11px;
+      font-weight: 600;
       color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
@@ -233,7 +236,7 @@
     .btn-pill {
       appearance: none;
       border: 1px solid var(--border-subtle);
-      background: var(--bg-elevated);
+      background: var(--bg-card);
       color: var(--text-primary);
       font-family: inherit;
       font-size: 12px;
@@ -245,10 +248,10 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
       user-select: none;
       -webkit-user-select: none;
-      white-space: nowrap;
     }
     .btn-pill:active {
       transform: scale(0.96);
@@ -273,9 +276,9 @@
     }
 
     .btn-version {
+      color: var(--text-secondary);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
-      color: var(--text-secondary);
       padding: 7px 9px;
     }
 
@@ -283,32 +286,37 @@
     .main-wrap {
       max-width: 1080px;
       margin: 0 auto;
-      padding: 12px calc(12px + var(--safe-right)) 16px calc(12px + var(--safe-left));
+      padding: 4px calc(14px + var(--safe-right)) 16px calc(14px + var(--safe-left));
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 14px;
     }
 
-    /* Hero / Dice Banner */
+    /* Hero Card */
     .hero-card {
       background: var(--hero-bg);
       border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 13px 15px;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      gap: 14px;
       box-shadow: var(--card-shadow);
+    }
+    @media (min-width: 720px) {
+      .hero-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 22px;
+      }
     }
 
     .hero-info {
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      min-width: 200px;
-      flex: 1;
+      gap: 5px;
+      max-width: 560px;
     }
 
     .live-badge {
@@ -316,58 +324,71 @@
       align-items: center;
       gap: 6px;
       font-size: 11px;
-      font-weight: 700;
-      color: var(--accent);
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
+      color: var(--accent);
     }
+
     .live-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
     }
 
     .hero-title {
       margin: 0;
-      font-size: 16px;
-      font-weight: 800;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
       color: var(--text-primary);
+      line-height: 1.2;
+    }
+    @media (min-width: 640px) {
+      .hero-title {
+        font-size: 20px;
+      }
     }
 
     .hero-desc {
       margin: 0;
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-secondary);
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .hero-cta-group {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .btn-dice {
       appearance: none;
       border: none;
-      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-      color: #090d16;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%);
+      color: #080c14;
       font-family: inherit;
       font-size: 13px;
       font-weight: 800;
       padding: 11px 16px;
-      border-radius: 14px;
+      border-radius: 13px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32);
-      transition: transform 0.14s ease, filter 0.15s ease;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.3);
+      transition: transform 0.12s ease, filter 0.15s ease;
       user-select: none;
       -webkit-user-select: none;
+    }
+    .btn-dice:hover {
+      filter: brightness(1.06);
     }
     .btn-dice:active {
       transform: scale(0.96);
@@ -459,8 +480,8 @@
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 14px;
-      padding: 9px 32px 9px 34px;
+      font-size: 16px;
+      padding: 8px 32px 8px 34px;
       border-radius: 12px;
       outline: none;
       transition: border-color 0.15s ease;
@@ -1147,7 +1168,7 @@
     <!-- Seamless Top Navigation Bar -->
     <div id="appHeader" class="top-nav">
       <div class="header-inner">
-        <div class="brand">
+        <div id="brandHomeBtn" class="brand" role="button" tabindex="0" aria-label="EskilBite Home">
           <div class="brand-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#080c14" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision">
               <path d="M4 15h16" />
@@ -1159,7 +1180,7 @@
           </div>
           <div class="brand-text">
             <h1 class="brand-title">EskilBite</h1>
-            <p class="brand-sub">Eskilstuna 4.0★+ • 2026</p>
+            <p class="brand-sub">Eskilstuna • 4.0★+</p>
           </div>
         </div>
         <div class="header-actions">
@@ -1171,7 +1192,7 @@
             <span>Saved (<span id="headerSavedCount">0</span>)</span>
           </button>
           <button id="checkUpdateBtn" type="button" class="btn-pill btn-version" title="Check for updates">
-            <span id="versionLabel">v2.1.2</span>
+            <span id="versionLabel">v2.1.6</span>
           </button>
         </div>
       </div>
@@ -1195,7 +1216,7 @@
             <span>Roll 3 Random Picks</span>
           </button>
           <button id="showAllFromHeroBtn" type="button" class="btn-pill" style="display:none;">
-            Show All (<span id="heroAllCount">50</span>)
+            Show All (<span id="heroAllCount">59</span>)
           </button>
         </div>
       </section>
@@ -1204,7 +1225,7 @@
       <section class="controls-row">
         <div class="mode-tabs" role="tablist">
           <button id="tabAllBtn" type="button" class="tab-btn active" role="tab">
-            All (<span id="totalCountLabel">50</span>)
+            All (<span id="totalCountLabel">59</span>)
           </button>
           <button id="tabDiceBtn" type="button" class="tab-btn" role="tab">
             🎲 Dice (3)
@@ -1251,7 +1272,7 @@
       <!-- Results Header -->
       <section class="status-bar">
         <div>
-          <div id="resultsHeading" class="status-text">All Eskilstuna Lunch Spots (50)</div>
+          <div id="resultsHeading" class="status-text">All Eskilstuna Lunch Spots (59)</div>
           <div id="resultsSub" class="status-sub">Tap any restaurant to view full lunch menu, hours & directions</div>
         </div>
       </section>
@@ -1320,7 +1341,7 @@
     // ==========================================
     // 1. VERSION & SCHEMA CONFIGURATION
     // ==========================================
-    const APP_VERSION = 'v2.1.2';
+    const APP_VERSION = 'v2.1.6';
     const STORAGE_KEY = 'eskilbite_state_v6';
     const SCHEMA_VERSION = 6;
 
@@ -2866,20 +2887,34 @@
 
       if (items.length === 0) {
         if (state.mode === 'saved') {
-          grid.innerHTML = `
-            <div class="empty-card">
-              <div style="font-size:32px;">♥</div>
-              <h3 class="empty-title">No saved restaurants yet</h3>
-              <p class="empty-desc">Tap the heart icon on any restaurant card to build your personal Eskilstuna lunch list.</p>
-              <button type="button" id="emptyExploreBtn" class="btn-dice" style="margin-top:4px;">
-                Browse All ${RESTAURANTS.length} Restaurants
-              </button>
-            </div>
-          `;
-          document.getElementById('emptyExploreBtn').addEventListener('click', () => {
-            state.mode = 'all';
-            renderAll();
-          });
+          if (state.savedIds.length > 0) {
+            grid.innerHTML = `
+              <div class="empty-card">
+                <div style="font-size:32px;">🔍</div>
+                <h3 class="empty-title">No saved spots match your active filters</h3>
+                <p class="empty-desc">You have ${state.savedIds.length} saved restaurant${state.savedIds.length === 1 ? '' : 's'}, but current cuisine or quick filters are hiding them.</p>
+                <button type="button" id="emptyResetSavedBtn" class="btn-dice" style="margin-top:4px;">
+                  Show All Saved (${state.savedIds.length})
+                </button>
+              </div>
+            `;
+            document.getElementById('emptyResetSavedBtn').addEventListener('click', resetAllFilters);
+          } else {
+            grid.innerHTML = `
+              <div class="empty-card">
+                <div style="font-size:32px;">♥</div>
+                <h3 class="empty-title">No saved restaurants yet</h3>
+                <p class="empty-desc">Tap the heart icon on any restaurant card to build your personal Eskilstuna lunch list.</p>
+                <button type="button" id="emptyExploreBtn" class="btn-dice" style="margin-top:4px;">
+                  Browse All ${RESTAURANTS.length} Restaurants
+                </button>
+              </div>
+            `;
+            document.getElementById('emptyExploreBtn').addEventListener('click', () => {
+              state.mode = 'all';
+              renderAll();
+            });
+          }
         } else {
           grid.innerHTML = `
             <div class="empty-card">
@@ -3134,6 +3169,21 @@
       const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       const todayName = days[new Date().getDay()];
       document.getElementById('todayBadge').textContent = `Today's Lunch • ${todayName}`;
+
+      // Brand Home click (returns to All view & top)
+      const brandHomeBtn = document.getElementById('brandHomeBtn');
+      const goHome = () => {
+        state.mode = 'all';
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      brandHomeBtn.addEventListener('click', goHome);
+      brandHomeBtn.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          goHome();
+        }
+      });
 
       // Theme toggle button
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
