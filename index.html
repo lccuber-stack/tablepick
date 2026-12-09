@@ -133,6 +133,8 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      max-width: 100%;
       background: var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -140,6 +142,22 @@
       -moz-osx-font-smoothing: grayscale;
       overflow-x: hidden;
       min-height: 100%;
+    }
+
+    /* Subtle iOS standalone status-bar shield so scrolled content stays clean behind clock/battery */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--safe-top);
+      background: var(--bg);
+      opacity: 0.92;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 900;
+      pointer-events: none;
     }
 
     body.modal-open {
@@ -161,15 +179,17 @@
 
     /* App Container */
     .app-shell {
+      width: 100%;
       max-width: 1120px;
       margin: 0 auto;
       padding: calc(12px + var(--safe-top)) calc(16px + var(--safe-right)) calc(84px + var(--safe-bottom)) calc(16px + var(--safe-left));
+      overflow-x: clip;
     }
 
     /* Extra top clearance on iPhone / iPad so header sits clear of iOS status-bar blur */
     @media (pointer: coarse), (max-width: 1024px) {
       .app-shell {
-        padding-top: calc(22px + var(--safe-top));
+        padding-top: calc(18px + var(--safe-top));
       }
     }
 
@@ -755,15 +775,18 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
+      width: 100%;
+      min-width: 0;
     }
 
     @media (max-width: 760px) {
       .cards-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
       }
       .search-sort-group {
         max-width: none;
         width: 100%;
+        min-width: 0;
       }
       .command-panel {
         padding: 15px 16px;
@@ -771,10 +794,14 @@
     }
 
     .spot-card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 16px 17px;
+      padding: 15px 16px;
       display: flex;
       flex-direction: column;
       gap: 11px;
@@ -794,7 +821,9 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
     }
 
     .badge-group {
@@ -813,6 +842,9 @@
       background: var(--bg-soft);
       border: 1px solid var(--border);
       color: var(--text-secondary);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
 
@@ -830,9 +862,9 @@
 
     .rating-pill {
       flex-shrink: 0;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 800;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: var(--radius-pill);
       background: var(--accent-soft);
       border: 1px solid var(--accent-border);
@@ -850,15 +882,19 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
+      width: 100%;
+      min-width: 0;
     }
 
     .spot-name {
-      font-size: 1.07rem;
+      font-size: 1.05rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.25;
       margin: 0;
       color: var(--text);
+      overflow-wrap: break-word;
+      word-break: break-word;
     }
 
     .spot-address {
@@ -866,6 +902,8 @@
       color: var(--text-muted);
       margin: 4px 0 0;
       line-height: 1.35;
+      overflow-wrap: break-word;
+      word-break: break-word;
     }
 
     .fav-btn {
@@ -900,6 +938,8 @@
     }
 
     .menu-preview {
+      width: 100%;
+      min-width: 0;
       background: var(--bg-soft);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -917,6 +957,8 @@
       line-height: 1.38;
       position: relative;
       padding-left: 12px;
+      overflow-wrap: break-word;
+      word-break: break-word;
     }
 
     .menu-preview li::before {
@@ -932,6 +974,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      width: 100%;
+      min-width: 0;
       margin-top: auto;
       padding-top: 2px;
     }
@@ -939,7 +983,9 @@
     .price-block {
       display: flex;
       flex-direction: column;
+      flex: 1;
       min-width: 0;
+      overflow: hidden;
     }
 
     .price-main {
@@ -959,13 +1005,13 @@
     }
 
     .card-cta {
-      font-size: 0.79rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--accent);
       background: var(--accent-soft);
       border: 1px solid var(--accent-border);
       border-radius: var(--radius-pill);
-      padding: 7px 13px;
+      padding: 7px 12px;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -1400,7 +1446,7 @@
           <span id="headerSavedCount">0</span>
         </button>
         <button id="versionBtn" type="button" class="icon-pill ver-pill" title="App version">
-          <span id="versionLabel">v5.6.2</span>
+          <span id="versionLabel">v5.6.3</span>
         </button>
       </div>
     </nav>
@@ -1578,7 +1624,7 @@
     // =========================================================================
     // 1. APP CONFIG, VERSION & SMART TIME RULES (SWEDEN EDITION)
     // =========================================================================
-    const APP_VERSION = 'v5.6.2';
+    const APP_VERSION = 'v5.6.3';
     const STORAGE_KEY = 'tablepick_se_v12';
     const LEGACY_STORAGE_KEYS = [
       'tablepick_se_v11', 'tablepick_se_v10', 'tablepick_se_v9', 'tablepick_state_v8',
@@ -2829,7 +2875,7 @@
             </div>
 
             <div class="card-title-row">
-              <div style="min-width:0;">
+              <div style="flex:1;min-width:0;">
                 <h3 class="spot-name">${escapeHtml(spot.name)}</h3>
                 <p class="spot-address">📍 ${escapeHtml(spot.address)}</p>
               </div>
